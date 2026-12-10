@@ -1,0 +1,16 @@
+Ref,Qty,Value,Footprint,Part (example),Note
+J1,1,XT60PW-M (BATT IN),AMASS_XT60PW-M Horizontal,AMASS XT60PW-M,Male pins; mates with battery XT60(F)
+J2,1,XT60PW-M (OUT1 Jetson),AMASS_XT60PW-M Horizontal,AMASS XT60PW-M,Mates with XT60(F)-DC5525(M) adapter
+J3,1,XT60PW-M (OUT2 OpenRB-150),AMASS_XT60PW-M Horizontal,AMASS XT60PW-M,To OpenRB-150 VIN terminal
+F1 (holder),1,ATO blade fuse holder PCB,FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165,Littelfuse 178.6165.0002 (30A/80V),
+F1 (fuse),1,ATO 15A 32V,-,Standard ATO/ATC blade fuse,13A is not a standard ATO rating; 10A also usable
+Q1,1,P-MOSFET 30V 70A 4.2mOhm,TO-252-2 (DPAK),Infineon IPD042P03L3 G (IPD042P03L3GATMA1),Power switch; ~0.3W at 8A
+R2,1,47k 1206,R_1206_3216Metric,,Gate pull-up (OFF default)
+R3,1,4.7k 1206,R_1206_3216Metric,,Gate pull-down via switch
+ZD1,1,Zener 15V SOD-123,D_SOD-123,MMSZ5245B,Vgs clamp
+SW1,1,Mini slide switch SPDT (SS-12D00 type),SW_Slide_SPDT_SS12D00_P2.54mm (project lib),LCSC C2998803 (SS-12D01-G3),Very common; ~50원. Slide to ON side
+J4,1,JST-XH 2P vertical,JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,JST B2B-XH-A,External panel latching button (any small switch; ~2.5mA)
+C1,1,1000uF 25V Low-ESR,CP_Radial_D12.5mm_P5.00mm,e.g. Panasonic FR / Nichicon PW series,Optional
+R1,1,4.7k 1/4W,R_Axial_DIN0207 P7.62mm,,Optional (ON LED ~2mA)
+D1,1,LED 3mm Green,LED_D3.0mm,,Optional (lights when switched ON)
+H1-H4,4,M3 mounting hole,MountingHole_3.2mm_M3,M3 screw + spacer,
