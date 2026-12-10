@@ -1,0 +1,203 @@
+<?xml version="1.0"?>
+<!-- 자율주행차 v0 시뮬레이션 모델
+     치수 출처: 샤시 초안 v0.1 (200x136 판 3장, 1->2층 45mm, 2->3층 55mm)
+     좌표: x 앞, y 왼쪽, z 위 (ROS REP-103). 단위 m, kg -->
+<robot name="av_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== 주요 치수 (실차 바뀌면 여기만 고치면 됨) ===== -->
+  <xacro:property name="wheel_r"     value="0.033"/>   <!-- 바퀴 Ø66 -->
+  <xacro:property name="wheel_w"     value="0.018"/>
+  <xacro:property name="wheel_sep"   value="0.160"/>   <!-- 바퀴 간격 -->
+  <xacro:property name="plate_l"     value="0.200"/>
+  <xacro:property name="plate_w"     value="0.136"/>
+  <xacro:property name="plate_t"     value="0.003"/>
+  <xacro:property name="z1"          value="0.050"/>   <!-- 지면~1층 판 아랫면 -->
+  <xacro:property name="z2"          value="0.098"/>
+  <xacro:property name="z3"          value="0.156"/>
+  <xacro:property name="caster_r"    value="0.0095"/>  <!-- 볼 Ø19 -->
+  <xacro:property name="caster_x"    value="0.080"/>
+  <xacro:property name="max_wheel_rad_s" value="5.4"/> <!-- XL430 12V 약 61rpm 무부하 -->
+
+  <!-- 센서 설정 (시뮬레이션 부하 조절용) -->
+  <xacro:arg name="cam_w"   default="640"/>
+  <xacro:arg name="cam_h"   default="480"/>
+  <xacro:arg name="cam_fps" default="30"/>
+
+  <xacro:property name="PI" value="3.14159265"/>
+
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0" iyy="${m*(x*x+z*z)/12}" iyz="0" izz="${m*(x*x+y*y)/12}"/>
+  </xacro:macro>
+  <xacro:macro name="cyl_inertia" params="m r h">
+    <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0" iyy="${m*(3*r*r+h*h)/12}" iyz="0" izz="${m*r*r/2}"/>
+  </xacro:macro>
+
+  <material name="plate"><color rgba="0.85 0.87 0.89 0.8"/></material>
+  <material name="black"><color rgba="0.15 0.15 0.15 1"/></material>
+  <material name="grey"><color rgba="0.4 0.42 0.45 1"/></material>
+  <material name="red"><color rgba="0.9 0.4 0.35 1"/></material>
+  <material name="green"><color rgba="0.2 0.6 0.4 1"/></material>
+  <material name="blue"><color rgba="0.25 0.28 0.6 1"/></material>
+
+  <!-- base_footprint: 지면, base_link: 바퀴 축 높이 (Nav2 관례) -->
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/><child link="base_link"/>
+    <origin xyz="0 0 ${wheel_r}"/>
+  </joint>
+
+  <!-- 차체: 판 3장 + 서포트 + 배터리/PCB/모터를 질량 덩어리로 근사 -->
+  <link name="base_link">
+    <visual name="plate1">
+      <origin xyz="0 0 ${z1 - wheel_r + plate_t/2}"/>
+      <geometry><box size="${plate_l} ${plate_w} ${plate_t}"/></geometry><material name="plate"/>
+    </visual>
+    <visual name="plate2">
+      <origin xyz="0 0 ${z2 - wheel_r + plate_t/2}"/>
+      <geometry><box size="${plate_l} ${plate_w} ${plate_t}"/></geometry><material name="plate"/>
+    </visual>
+    <visual name="plate3">
+      <origin xyz="0 0 ${z3 - wheel_r + plate_t/2}"/>
+      <geometry><box size="${plate_l - 0.08} ${plate_w} ${plate_t}"/></geometry><material name="plate"/>
+    </visual>
+    <visual name="battery"> <!-- 3S 6000mAh 137x43x31, 1층 오른쪽 -->
+      <origin xyz="0 -0.040 ${z1 - wheel_r + plate_t + 0.0155}"/>
+      <geometry><box size="0.137 0.043 0.031"/></geometry><material name="red"/>
+    </visual>
+    <visual name="power_pcb"> <!-- 95x60, 1층 왼쪽 -->
+      <origin xyz="0 0.035 ${z1 - wheel_r + plate_t + 0.008}"/>
+      <geometry><box size="0.095 0.060 0.016"/></geometry><material name="green"/>
+    </visual>
+    <visual name="motors"> <!-- XL430 2개, 1층 판 아래 -->
+      <origin xyz="0 0 ${z1 - wheel_r - 0.017}"/>
+      <geometry><box size="0.0465 0.110 0.034"/></geometry><material name="grey"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${(z1 + z3 + plate_t)/2 - wheel_r}"/>
+      <geometry><box size="${plate_l} ${plate_w} ${z3 + plate_t - z1}"/></geometry>
+    </collision>
+    <inertial> <!-- 총 약 1.25kg (바퀴·센서 제외), 배터리 때문에 오른쪽으로 약 10mm 치우침 -->
+      <origin xyz="0 -0.010 0.035"/>
+      <mass value="1.25"/>
+      <xacro:box_inertia m="1.25" x="${plate_l}" y="${plate_w}" z="0.12"/>
+    </inertial>
+  </link>
+
+  <!-- 바퀴 -->
+  <xacro:macro name="wheel" params="name y">
+    <link name="${name}_wheel">
+      <visual><origin rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry><material name="black"/></visual>
+      <collision><origin rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry></collision>
+      <inertial><origin rpy="${PI/2} 0 0"/><mass value="0.05"/>
+        <xacro:cyl_inertia m="0.05" r="${wheel_r}" h="${wheel_w}"/></inertial>
+    </link>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/><child link="${name}_wheel"/>
+      <origin xyz="0 ${y} 0"/><axis xyz="0 1 0"/>
+    </joint>
+    <gazebo reference="${name}_wheel">
+      <mu1>1.0</mu1><mu2>1.0</mu2><kp>1e6</kp><kd>100</kd>
+    </gazebo>
+  </xacro:macro>
+  <xacro:wheel name="left"  y="${wheel_sep/2}"/>
+  <xacro:wheel name="right" y="${-wheel_sep/2}"/>
+
+  <!-- 볼캐스터 (마찰 0인 구로 근사) -->
+  <xacro:macro name="caster" params="name x">
+    <link name="${name}_caster">
+      <visual><geometry><sphere radius="${caster_r}"/></geometry><material name="grey"/></visual>
+      <collision><geometry><sphere radius="${caster_r}"/></geometry></collision>
+      <inertial><mass value="0.01"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
+    </link>
+    <joint name="${name}_caster_joint" type="fixed">
+      <parent link="base_link"/><child link="${name}_caster"/>
+      <origin xyz="${x} 0 ${caster_r - wheel_r}"/>
+    </joint>
+    <gazebo reference="${name}_caster"><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+  </xacro:macro>
+  <xacro:caster name="front" x="${caster_x}"/>
+  <xacro:caster name="rear"  x="${-caster_x}"/>
+
+  <!-- 웹캠: 2층 앞 -->
+  <link name="camera_link">
+    <visual><geometry><box size="0.030 0.094 0.030"/></geometry><material name="black"/></visual>
+    <collision><geometry><box size="0.030 0.094 0.030"/></geometry></collision>
+    <inertial><mass value="0.08"/><xacro:box_inertia m="0.08" x="0.03" y="0.094" z="0.03"/></inertial>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/><child link="camera_link"/>
+    <origin xyz="0.085 0 ${z2 - wheel_r + plate_t + 0.015}" rpy="0 0.26 0"/> <!-- 약 15도 아래로 -->
+  </joint>
+  <!-- 이미지 좌표계(z 앞) -->
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/><child link="camera_optical_frame"/>
+    <origin rpy="${-PI/2} 0 ${-PI/2}"/>
+  </joint>
+
+  <!-- 라이다: 3층 위 중앙 (RPLIDAR C1 기준 Ø56x41) -->
+  <link name="lidar_link">
+    <visual><origin xyz="0 0 -0.0205"/><geometry><cylinder radius="0.028" length="0.041"/></geometry><material name="blue"/></visual>
+    <collision><origin xyz="0 0 -0.0205"/><geometry><cylinder radius="0.028" length="0.041"/></geometry></collision>
+    <inertial><origin xyz="0 0 -0.0205"/><mass value="0.11"/><xacro:cyl_inertia m="0.11" r="0.028" h="0.041"/></inertial>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/><child link="lidar_link"/>
+    <origin xyz="0 0 ${z3 - wheel_r + plate_t + 0.041}"/> <!-- 링크 원점 = 라이다 윗면 근처(스캔면 근사) -->
+  </joint>
+
+  <!-- ================= Gazebo (Fortress / ros_gz) ================= -->
+  <gazebo>
+    <plugin filename="ignition-gazebo-diff-drive-system" name="ignition::gazebo::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheel_radius>${wheel_r}</wheel_radius>
+      <max_velocity>${max_wheel_rad_s * wheel_r}</max_velocity>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+    <plugin filename="ignition-gazebo-joint-state-publisher-system" name="ignition::gazebo::systems::JointStatePublisher">
+      <topic>joint_states</topic>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <ignition_frame_id>lidar_link</ignition_frame_id>
+      <topic>scan</topic>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan><horizontal><samples>720</samples><resolution>1</resolution>
+          <min_angle>${-PI}</min_angle><max_angle>${PI}</max_angle></horizontal></scan>
+        <range><min>0.10</min><max>12.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="camera_link">
+    <sensor name="webcam" type="camera">
+      <ignition_frame_id>camera_optical_frame</ignition_frame_id>
+      <topic>camera/image_raw</topic>
+      <update_rate>$(arg cam_fps)</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <camera_info_topic>camera/camera_info</camera_info_topic>
+        <horizontal_fov>1.36</horizontal_fov> <!-- 약 78도, 일반 FHD 웹캠 -->
+        <image><width>$(arg cam_w)</width><height>$(arg cam_h)</height><format>R8G8B8</format></image>
+        <clip><near>0.02</near><far>30</far></clip>
+        <noise><type>gaussian</type><mean>0</mean><stddev>0.007</stddev></noise>
+      </camera>
+    </sensor>
+  </gazebo>
+</robot>

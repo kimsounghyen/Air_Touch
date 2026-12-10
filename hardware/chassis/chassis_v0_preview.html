@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자율주행차 샤시 초안 v0</title>
+<meta name="claude:search" content="A rotatable 3D preview of a small two-wheel differential-drive robot car chassis with three stacked plates. You can orbit, zoom, explode the layers and toggle parts such as wheels, servo motors, battery, compute board, lidar and webcam. It looks like a clean CAD viewer beside a parts list with dimensions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 엔지니어링 검토용, 조용하고 정확하게
+   IDEA: CAD 뷰어 + 부품표(BOM) 한 장
+   PICTURE: 마우스로 돌려보는 3층 샤시 3D 모델, 분해 보기
+   COLOUR and TYPE: 흑백 + 민트 #b8f5d0 하나, Space Grotesk + Noto Sans KR
+   LAYOUT: 왼쪽 큰 3D 뷰, 오른쪽 핵심 치수와 부품 목록, 600px 아래는 세로로 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d0e);--ink:light-dark(#111214,#eef0f1);--mut:light-dark(#5d6369,#9aa1a7);--line:light-dark(#e3e5e7,#26292c);--mint:#b8f5d0;--card:light-dark(#f6f7f8,#151719)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(28px,4vw,40px)/1.08 "Space Grotesk","Noto Sans KR",sans-serif;margin:0 0 6px;text-wrap:balance}
+.top{padding:24px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.sub{color:var(--mut);margin:0;font-size:15px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;border-top:1px solid var(--line)}
+.view{position:relative;min-height:560px;height:72vh;background:light-dark(#f3f5f6,#111315)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;transform:translate(12px,12px);display:none;white-space:nowrap}
+.ctl{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 14px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--mint);color:#0b1a12;border-color:var(--mint)}
+button:focus-visible,label:focus-within{outline:2px solid #2fb872;outline-offset:2px}
+.hint{position:absolute;right:12px;top:12px;font-size:13px;color:var(--mut)}
+aside{border-left:1px solid var(--line);padding:18px 18px 24px;overflow:auto;max-height:72vh}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.fg{background:var(--mint);color:#0b1a12;border-radius:10px;padding:10px 12px}
+.fg b{display:block;font:700 22px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fg span{font-size:13px}
+h2{font:700 17px "Space Grotesk","Noto Sans KR",sans-serif;margin:18px 0 8px}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{border-top:1px solid var(--line)}
+.parts label{display:grid;grid-template-columns:20px 14px minmax(0,1fr);gap:10px;align-items:center;padding:9px 2px;cursor:pointer;font-size:14px}
+.parts input{width:18px;height:18px;margin:0;accent-color:#2fb872}
+.sw{width:14px;height:14px;border-radius:4px}
+.parts small{display:block;color:var(--mut);font-size:13px}
+.notes{font-size:14px;color:var(--mut);padding-left:18px;margin:6px 0 0}
+.notes li{margin:4px 0}
+.foot{padding:12px max(4vw,16px) 28px;font-size:13px;color:var(--mut)}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.view{height:60vh;min-height:380px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>자율주행차 샤시 초안 v0.1</h1>
+    <p class="sub">3층 적층형 차동구동 차체 · 추천 구성 기준의 대략적인 배치 모델</p>
+  </div>
+  <p class="sub">단위 mm · 부품 크기는 공개 사양 근사치</p>
+</div>
+<div class="main">
+  <div class="view" id="view">
+    <canvas id="cv"></canvas>
+    <div class="tip" id="tip"></div>
+    <div class="hint">드래그 회전 · 휠 확대 · 우클릭 이동</div>
+    <div class="ctl">
+      <button id="bx" aria-pressed="false">분해 보기</button>
+      <button id="bv1">정면</button>
+      <button id="bv2">측면</button>
+      <button id="bv3">위</button>
+      <button id="bv4">기본 시점</button>
+    </div>
+  </div>
+  <aside>
+    <div class="figs">
+      <div class="fg"><b>200 × 178</b><span>길이 × 폭(바퀴 포함)</span></div>
+      <div class="fg"><b>약 200</b><span>전체 높이(라이다 위)</span></div>
+      <div class="fg"><b>Ø66</b><span>바퀴 지름(반지름 33)</span></div>
+      <div class="fg"><b>160</b><span>바퀴 간격(코드와 동일)</span></div>
+    </div>
+    <h2>부품 (눌러서 숨기기)</h2>
+    <ul class="parts" id="parts"></ul>
+    <h2>설계 메모</h2>
+    <ul class="notes">
+      <li>판 3장은 같은 외곽 200×136, 3T 아크릴 또는 3D프린팅 기준.</li>
+      <li>층 사이는 M3 육각 서포트: 1→2층 45mm, 2→3층 55mm.</li>
+      <li>모터는 1층 판 아래에 브래킷으로 고정, 축이 차체 중앙(x=0)에 오도록 배치.</li>
+      <li>앞뒤 볼캐스터 2개는 바닥 접촉이 불안정할 수 있어, 한쪽에 스프링이나 높이 조절 와셔를 둘 예정.</li>
+      <li>v0.1: 6000mAh 배터리(137×43mm)를 1층 오른쪽에 길게, 전원 PCB를 왼쪽에 두고 벅컨버터는 2층 앞으로 옮겼어요. 배터리가 한쪽으로 치우쳐 무게중심이 약 10mm 오른쪽으로 쏠리는 점은 다음에 보정할 예정이에요.</li>
+      <li>라이다는 맨 위 중앙에 두어 스캔 면을 가리는 부품이 없도록 했어요.</li>
+    </ul>
+  </aside>
+</div>
+<p class="foot">초안입니다. 바퀴·라이다·제작 방법이 정해지면 치수를 맞춰 Fusion 360 모델로 옮깁니다.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const P=[ // id, 이름, 설명, 색, 층(분해 보기용)
+ ['plate','샤시 판 3장','200×136×3T, 모서리 R10','#d9dee2',0],
+ ['stand','M3 서포트','1→2층 45mm, 2→3층 55mm','#b7b9bb',0],
+ ['wheel','바퀴 2개','Ø66 × 폭18, XL430 혼 직결','#2a2c2e',0],
+ ['motor','XL430-W250T 2개','28.5×46.5×34, 1층 판 아래','#4a4f55',0],
+ ['caster','볼캐스터 2개','Ø19 볼 + 스페이서, 앞뒤','#8f979e',0],
+ ['batt','3S LiPo 6000mAh','137×43×31, 321g, 1층 오른쪽','#e86a5a',1],
+ ['pcb','전원 PCB v1.2','95×60, M3 87×52 간격, 1층 왼쪽','#2f9e63',1],
+ ['buck','XL4015 벅컨버터','약 51×26×14, 2층 앞쪽','#3b7dd8',2],
+ ['jet','Jetson Orin NX + 캐리어','약 103×90.5×40(팬 포함)','#6b7f3a',2],
+ ['rb','OpenRB-150','67.6×25','#f0a030',2],
+ ['cam','FHD 웹캠','약 94×30×30, 2층 앞','#1c1d1f',2],
+ ['lidar','라이다','Ø56×41 (RPLIDAR C1 기준)','#3a3f8f',3]
+];
+document.getElementById('parts').innerHTML=P.map(p=>`<li><label><input type="checkbox" checked data-id="${p[0]}"><span class="sw" style="background:${p[3]}"></span><span>${p[1]}<small>${p[2]}</small></span></label></li>`).join('');
+
+const cv=document.getElementById('cv'),view=document.getElementById('view'),tip=document.getElementById('tip');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const S=new THREE.Scene();
+const C=new THREE.PerspectiveCamera(35,1,1,5000);
+const O=new THREE.OrbitControls(C,cv);O.enableDamping=true;O.target.set(0,95,0);
+S.add(new THREE.HemisphereLight(0xffffff,0x8899aa,0.75));
+const D=new THREE.DirectionalLight(0xffffff,0.8);D.position.set(250,450,200);D.castShadow=true;
+D.shadow.mapSize.set(2048,2048);Object.assign(D.shadow.camera,{left:-300,right:300,top:300,bottom:-300});S.add(D);
+const gnd=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.ShadowMaterial({opacity:0.18}));
+gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;S.add(gnd);
+const grid=new THREE.GridHelper(600,30,0x99a3ab,0xc9d0d5);grid.material.opacity=0.35;grid.material.transparent=true;S.add(grid);
+
+const G={},meta={};
+P.forEach(p=>{G[p[0]]=new THREE.Group();G[p[0]].userData.layer=p[4];S.add(G[p[0]]);meta[p[0]]=p});
+// 좌표: x 앞(+), y 왼쪽(+), z 위. three.js 로 (x, z, -y)
+const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.05},o||{}));
+function add(id,geo,x,y,z,m,rot){const me=new THREE.Mesh(geo,m||mat(meta[id][3]));me.position.set(x,z,-y);if(rot)me.rotation.set(rot[0],rot[1],rot[2]);me.castShadow=me.receiveShadow=true;me.userData.id=id;G[id].add(me);return me}
+const box=(id,lx,ly,lz,x,y,zb,m)=>add(id,new THREE.BoxGeometry(lx,lz,ly),x,y,zb+lz/2,m);
+const cylZ=(id,r,h,x,y,zb,m,seg)=>add(id,new THREE.CylinderGeometry(r,r,h,seg||32),x,y,zb+h/2,m);
+const cylY=(id,r,h,x,y,z,m)=>add(id,new THREE.CylinderGeometry(r,r,h,48),x,y,z,m,[Math.PI/2,0,0]);
+
+// 판: 둥근 사각형
+function plate(L,W,t,zb,layer,holes){
+  const s=new THREE.Shape(),r=10,x=-L/2,y=-W/2;
+  s.moveTo(x+r,y);s.lineTo(x+L-r,y);s.quadraticCurveTo(x+L,y,x+L,y+r);s.lineTo(x+L,y+W-r);s.quadraticCurveTo(x+L,y+W,x+L-r,y+W);
+  s.lineTo(x+r,y+W);s.quadraticCurveTo(x,y+W,x,y+W-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+  holes.forEach(h=>{const p=new THREE.Path();p.absarc(h[0],h[1],1.7,0,Math.PI*2,true);s.holes.push(p)});
+  const g=new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:8});g.rotateX(-Math.PI/2);
+  const me=new THREE.Mesh(g,mat('#d9dee2',{transparent:true,opacity:.78,roughness:.25}));me.position.y=zb;me.castShadow=me.receiveShadow=true;me.userData.id='plate';
+  const grp=new THREE.Group();grp.userData.layer=layer;grp.add(me);G.plate.add(grp);
+}
+const SX=[-92,92],SY=[-58,58],TX=[-52,52],TY=[-58,58];
+const z1=50,z2=98,z3=156,T=3;
+const h1=[],h3=[];SX.forEach(a=>SY.forEach(b=>h1.push([a,b])));TX.forEach(a=>TY.forEach(b=>h3.push([a,b])));
+plate(200,136,T,z1,0,h1);plate(200,136,T,z2,2,h1.concat(h3));plate(200,136,T,z3,3,h3);
+G.plate.userData.layer=null;
+
+// 서포트(층별로 분해 이동하도록 그룹 분리)
+const st1=new THREE.Group();st1.userData.layer=1;const st2=new THREE.Group();st2.userData.layer=2.5;G.stand.add(st1,st2);G.stand.userData.layer=null;
+const smat=mat('#b7b9bb',{metalness:.6,roughness:.35});
+h1.forEach(h=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.75,2.75,z2-z1-T,6),smat);m.position.set(h[0],z1+T+(z2-z1-T)/2,-h[1]);m.castShadow=true;m.userData.id='stand';st1.add(m)});
+h3.forEach(h=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(2.75,2.75,z3-z2-T,6),smat);m.position.set(h[0],z2+T+(z3-z2-T)/2,-h[1]);m.castShadow=true;m.userData.id='stand';st2.add(m)});
+
+// 바퀴와 모터
+const WR=33,WW=18,TRK=160;
+[-1,1].forEach(s=>{
+  cylY('wheel',WR,WW,0,s*TRK/2,WR,mat('#2a2c2e',{roughness:.9}));
+  cylY('wheel',20,WW+1,0,s*TRK/2,WR,mat('#e8ebed',{roughness:.4}));
+  // 모터: 축(혼)이 바퀴 쪽, 본체는 안쪽으로 34mm
+  const yIn=s*(TRK/2-WW/2-3), yC=yIn-s*17;
+  box('motor',46.5,34,28.5,-11,yC,WR-14.25);
+  cylY('motor',9,3,0,yIn,WR,mat('#9aa0a6',{metalness:.6}));
+  // 브래킷
+  box('motor',40,30,z1-(WR+14.25),-11,yC,WR+14.25,mat('#6c737a'));
+});
+// 볼캐스터
+[-85,85].forEach(x=>{
+  add('caster',new THREE.SphereGeometry(9.5,24,16),x,0,9.5,mat('#c7cdd2',{metalness:.7,roughness:.25}));
+  cylZ('caster',14,8,x,0,13);
+  cylZ('caster',8,z1-21,x,0,21,mat('#aab2b9'));
+});
+
+// 1층: 전원
+box('batt',137,43,31,0,-40,z1+T);
+box('batt',20,45,2,-35,-40,z1+T+31,mat('#333'));box('batt',20,45,2,35,-40,z1+T+31,mat('#333'));
+box('pcb',95,60,1.6,0,30,z1+T+6);
+[[-43.5,-26],[43.5,-26],[-43.5,26],[43.5,26]].forEach(h=>cylZ('pcb',2.5,6,h[0],30+h[1],z1+T,mat('#b7b9bb'),6));
+box('pcb',16,15,8,-30,12,z1+T+7.6,mat('#e3c34a'));box('pcb',10,10,10,25,45,z1+T+7.6,mat('#222'));
+
+// 2층: 연산
+box('jet',103,90.5,18,-38,0,z2+T+6);
+box('jet',70,70,16,-38,0,z2+T+24,mat('#5d6b33',{metalness:.4}));
+[[-46,-40],[46,-40],[-46,40],[46,40]].forEach(h=>cylZ('jet',2.5,6,-38+h[0],h[1],z2+T,mat('#b7b9bb'),6));
+box('rb',25,67.6,1.6,30,0,z2+T+6);
+[[-9,-30],[9,-30],[-9,30],[9,30]].forEach(h=>cylZ('rb',2,6,30+h[0],h[1],z2+T,mat('#b7b9bb'),6));
+box('buck',26,51,14,62,0,z2+T);
+box('cam',8,30,26,88,0,z2+T,mat('#888d92'));
+box('cam',28,94,30,92,0,z2+T+18);
+cylZ('cam',7,2,106,0,z2+T+33,mat('#000'));
+G.cam.children.at(-1).rotation.set(0,0,Math.PI/2);G.cam.children.at(-1).position.set(107,z2+T+33,0);
+
+// 3층: 라이다
+cylZ('lidar',28,22,0,0,z3+T+4);
+cylZ('lidar',26,15,0,0,z3+T+26,mat('#23264f'));
+[[-20,-20],[20,-20],[-20,20],[20,20]].forEach(h=>cylZ('lidar',2.5,4,h[0],h[1],z3+T,mat('#b7b9bb'),6));
+
+// 분해 보기
+let ex=0,exT=0;
+function layerOf(o){let p=o;while(p&&p!==S){if(p.userData.layer!=null&&p.userData.layer!==undefined&&p.parent&&(p.parent===S||p.parent.userData.layer===null))return p.userData.layer;p=p.parent}return 0}
+const movers=[];
+Object.values(G).forEach(g=>{if(g.userData.layer===null)g.children.forEach(c=>movers.push(c));else movers.push(g)});
+movers.forEach(m=>m.userData.base=m.position.y);
+const bx=document.getElementById('bx');
+bx.onclick=()=>{exT=exT?0:1;bx.setAttribute('aria-pressed',exT?'true':'false');bx.textContent=exT?'조립 보기':'분해 보기'};
+
+// 시점
+const views={bv1:[520,110,0],bv2:[0,110,-560],bv3:[0,620,1],bv4:[380,300,-380]};
+let fly=null;
+Object.keys(views).forEach(k=>document.getElementById(k).onclick=()=>{fly={from:C.position.clone(),to:new THREE.Vector3(...views[k]),t:0}});
+C.position.set(...views.bv4);
+
+// 숨기기
+document.getElementById('parts').addEventListener('change',e=>{const id=e.target.dataset.id;if(id)G[id].visible=e.target.checked});
+
+// 마우스 오버 이름
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+cv.addEventListener('pointermove',e=>{
+  const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(mv,C);const hit=ray.intersectObjects(Object.values(G).filter(g=>g.visible),true)[0];
+  if(hit&&hit.object.userData.id){const p=meta[hit.object.userData.id];tip.textContent=p[1]+' · '+p[2];tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.display='block'}
+  else tip.style.display='none';
+});
+cv.addEventListener('pointerleave',()=>tip.style.display='none');
+
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);size();
+function loop(){
+  ex+=red?(exT-ex):(exT-ex)*0.12;
+  movers.forEach(m=>{m.position.y=m.userData.base+ex*m.userData.layer*55});
+  if(fly){fly.t=Math.min(1,fly.t+(red?1:0.06));C.position.lerpVectors(fly.from,fly.to,1-Math.pow(1-fly.t,3));if(fly.t>=1)fly=null}
+  O.update();R.render(S,C);requestAnimationFrame(loop)}
+loop();
+}
+</script>
+</body>
+</html>

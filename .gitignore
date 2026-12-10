@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ROS 2 / colcon (젯슨에서 빌드한 결과물은 올리지 않음)
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# 녹화·로그 데이터 (용량 큼)
+*.bag
+*.db3
+*.mcap
+logs/
+data/
+
+# KiCad 백업/임시 파일
+*-backups/
+*.kicad_prl
+*.lck
+fp-info-cache
+_autosave-*
+*.bak
+
+# Fusion 360 / 압축본
+*.zip
+~$*
+
+# OS / 편집기
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
