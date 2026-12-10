@@ -5,6 +5,27 @@ PC에서 수정하고 `git push`, 젯슨에서는 `git pull`만 하면 최신 �
 
 ![시스템 구성](docs/images/system_architecture.svg)
 
+## 차량 프로토타입 (샤시 v0.1)
+
+3층 적층형 차동구동 차체입니다. 1층 전원(배터리·전원 PCB·XL430), 2층 연산(젯슨·OpenRB·웹캠), 3층 라이다.
+Fusion 360으로 옮기기 전 배치 초안이며, 3D 미리보기는 [hardware/chassis/chassis_v0_preview.html](hardware/chassis/chassis_v0_preview.html)을 브라우저로 열면 돌려 볼 수 있습니다.
+
+![샤시 v0.1 3D](docs/images/chassis_v01_3d.png)
+
+| 측면 | 층별 배치 (위에서 본 모습) |
+|---|---|
+| ![측면](docs/images/chassis_side_view.png) | ![층별 배치](docs/images/chassis_top_views.png) |
+
+## 전원부 PCB (3S 전원 분배 보드 v1.2)
+
+3S LiPo → 15A 퓨즈 → P-MOSFET 전원 스위치 → 젯슨용 / OpenRB용 XT60 출력 2개. 크기 95 × 60mm, M3 고정 구멍 4개.
+
+| 윗면 | 아랫면 |
+|---|---|
+| ![PCB 윗면](docs/images/pcb_v12_3d_top.png) | ![PCB 아랫면](docs/images/pcb_v12_3d_bottom.png) |
+
+회로도와 부품 목록은 [hardware/power_pcb](hardware/power_pcb/README.md)에 있습니다.
+
 ## 하드웨어 구성
 
 | 구분 | 부품 |
