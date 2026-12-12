@@ -27,6 +27,7 @@ autonomous-mobile-bot/
 │   └── src/av_sim/           Gazebo 시뮬레이션 패키지 (URDF, 월드, 런치)
 ├── hardware/
 │   ├── power_pcb/            전원 분배 보드 KiCad 원본, 거버, BOM, JLCPCB 조립 파일
+│   ├── wiring/               전체 배선도 (SVG/PNG), 연결표, 전류 예산
 │   └── chassis/              샤시 3D 미리보기 (Fusion 360 원본은 여기에 추가 예정)
 ├── docs/images/              구성도, 샤시·PCB 이미지
 └── requirements.txt          파이썬 패키지 목록
@@ -92,7 +93,7 @@ ros2 launch av_sim sim.launch.py
 ```
 
 자세한 내용은 각 폴더의 README를 보세요:
-[motor_control](motor_control/README.md) · [av_sim](ros2_ws/src/av_sim/README.md) · [power_pcb](hardware/power_pcb/README.md)
+[motor_control](motor_control/README.md) · [av_sim](ros2_ws/src/av_sim/README.md) · [power_pcb](hardware/power_pcb/README.md) · [wiring](hardware/wiring/README.md)
 
 ## 올리지 않는 것
 
