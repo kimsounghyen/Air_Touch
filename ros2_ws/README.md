@@ -78,8 +78,10 @@ ros2 run av_navigation goal_tour.py --ros-args -p use_sim_time:=true \
 1. PowerShell: `wsl --install -d Ubuntu-22.04` (ROS 2 Humble은 22.04 전용)
 2. 22.04 안에서 위 1~3 단계 그대로
 3. NVIDIA 노트북이면 `export MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` (안 하면 내장 그래픽이 잡힐 수 있음)
-4. 22.04 기본 Mesa는 OpenGL 4.2라 ogre2가 꺼짐 → 실행할 때 `render_engine:=ogre`
-   그래도 안 되면 `export LIBGL_ALWAYS_SOFTWARE=1` + `headless:=true` (CPU로 그림, 느림)
+4. 22.04 기본 Mesa는 OpenGL 4.2라 ogre2를 GPU로 쓰면 Gazebo가 꺼짐
+   - 카메라만 쓰는 것(키보드 조종, 차선 주행): `render_engine:=ogre` (GPU, 단 이 방식에선 라이다 `/scan`이 안 나옴)
+   - 라이다를 쓰는 것(SLAM, Nav2): `export LIBGL_ALWAYS_SOFTWARE=1` + `headless:=true` (CPU로 그림, 확인됨)
+5. 화면이 버벅이면 `cam_w:=320 cam_h:=240 cam_fps:=10`, Gazebo 창과 RViz 중 하나만 띄우기
 
 ## 4. 이 저장소에서 검증한 결과 (2026-12-12)
 
