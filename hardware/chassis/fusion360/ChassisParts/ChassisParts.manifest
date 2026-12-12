@@ -1,0 +1,11 @@
+{
+	"autodeskProduct": "Fusion360",
+	"type": "addin",
+	"author": "autonomous-mobile-bot",
+	"description": {
+		"": "자율주행차 샤시 v1 부품을 지금 디자인에 넣는 애드인 (첫 부품: XL430-W250T)"
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true,
+	"runOnStartup": false
+}
