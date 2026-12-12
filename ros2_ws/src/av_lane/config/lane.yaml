@@ -15,7 +15,7 @@ lane_detector:
     n_windows: 10
     window_half_w: 0.06
     min_pix: 15
-    lookahead: 0.45
+    lookahead: 0.35
     publish_debug: true
 
 lane_follower:

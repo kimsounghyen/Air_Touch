@@ -55,6 +55,14 @@ ros2 launch av_navigation slam.launch.py explore:=true
 ros2 run nav2_map_server map_saver_cli -f ~/autonomous-mobile-bot/ros2_ws/src/av_navigation/maps/test_arena
 ```
 
+### 집 구조 월드 (방 4개 + 복도)
+```bash
+ros2 launch av_navigation slam.launch.py world:=house.sdf explore:=true      # 지도 만들기
+ros2 launch av_navigation navigation.launch.py world:=house.sdf              # 목표 주행 (maps/house.yaml)
+ros2 run av_navigation goal_tour.py --ros-args -p use_sim_time:=true \
+  -p waypoints:="3.05,1.4,0; 2.75,4.2,1.57; -1.75,3.2,3.14; -2.75,0.7,-1.57; 0,0,0"   # 방 4개 순회
+```
+
 ### ③ 저장한 지도에서 목표 지점 주행 (Nav2)
 ```bash
 ros2 launch av_navigation navigation.launch.py            # 기본 지도: maps/test_arena.yaml
@@ -91,8 +99,11 @@ ros2 run av_navigation goal_tour.py --ros-args -p use_sim_time:=true \
 | 항목 | 결과 |
 |---|---|
 | 차선 인식 단위 테스트 (합성 영상: 직선·커브·한쪽 선·선 없음) | 10개 모두 통과 |
-| 차선 추종 (lane_track, 200초) | 1.74바퀴(13.2m) 완주, 차선 이탈 없음, 중심선 오차 평균 3.3cm / 최대 5.8cm (차선 반폭 20cm), 검출률 100% |
+| 차선 추종 (lane_track, 150초) | 1.24바퀴(9.4m), 차선 이탈 없음, 중심선 오차 평균 4.0cm / 최대 6.4cm (차선 반폭 20cm), 검출률 100% |
 | SLAM + 자동 탐색 (test_arena) | 4×4m 벽과 장애물 3개가 모두 들어간 지도 생성 → `av_navigation/maps/test_arena.*` |
+| SLAM + 자동 탐색 (house, 방 4개) | 시뮬레이션 약 3분 만에 방 4개·복도·가구가 모두 들어간 지도 → `maps/house.*` |
+| Nav2 목표 주행 (house, 방 4곳 + 출발점) | 5/5 도착 |
+| 오도메트리 (제자리 회전 ±1, ±3rad/s) | `/odom`과 참값 회전 속도 일치 (보정 전 13% 오차) |
 | Nav2 목표 주행 (저장 지도 + AMCL, `goal_tour.py` 기본 4곳) | 4곳 모두 도착(시뮬레이션 약 125초). 첫 구간에서 가운데 기둥을 피해 돌아감. 도착 판정 거리 10cm |
 
 실제 Ubuntu 22.04 apt 설치 환경에서는 아직 돌려 보지 않았습니다(패키지 버전은 같은 Humble).

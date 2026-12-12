@@ -8,6 +8,8 @@ ROS 2 **Humble** + **Gazebo Fortress**(ros_gz), Ubuntu 22.04 기준. 설치·빌
 | `urdf/av_bot.urdf.xacro` | 차량 모델 (샤시 v1 조립 모델 실측값) |
 | `worlds/test_arena.sdf` | 4×4m 연습장: 벽, 장애물 3개 (SLAM·Nav2용) |
 | `worlds/lane_track.sdf` | 4×4m 안에 스타디움형 차선 트랙, 차선 폭 0.40m, 흰 실선 2개 (차선 추종용) |
+| `worlds/house.sdf` | 8×6m 집 구조: 방 4개 + 복도, 문 폭 0.7m, 가구(상자·원기둥) |
+| `tools/gen_house.py` | house.sdf 생성기 (벽·문·가구 위치 바꿀 때) |
 | `tools/gen_lane_track.py` | lane_track.sdf 생성기 (트랙 치수 바꿀 때) |
 | `config/gz_bridge.yaml` | Gazebo↔ROS 2 토픽 연결 |
 | `launch/sim.launch.py` | Gazebo + 차량 생성 + 브리지 + RViz |

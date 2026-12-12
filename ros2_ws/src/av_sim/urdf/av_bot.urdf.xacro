@@ -14,6 +14,10 @@
   <xacro:property name="wheel_r"     value="0.033"/>   <!-- 바퀴 Ø66 -->
   <xacro:property name="wheel_w"     value="0.018"/>
   <xacro:property name="wheel_sep"   value="0.160"/>   <!-- 좌우 바퀴 중심 간격 -->
+  <!-- 시뮬레이션 전용 보정값: Gazebo(DART)에서 실제 회전량을 참값과 비교해 맞춘 바퀴 간격.
+       0.160을 그대로 쓰면 제자리 회전이 명령보다 약 13% 더 돌고 오도메트리도 그만큼 틀어짐.
+       실차에서는 OpenRB 쪽 오도메트리를 실측해서 따로 보정할 것 -->
+  <xacro:property name="wheel_sep_eff" value="0.142"/>
   <xacro:property name="plate_l"     value="0.200"/>
   <xacro:property name="plate3_l"    value="0.150"/>
   <xacro:property name="plate_w"     value="0.136"/>
@@ -23,6 +27,7 @@
   <xacro:property name="z3"          value="0.1562"/>  <!-- 지면~3층 판 아랫면 -->
   <xacro:property name="caster_r"    value="0.0075"/>  <!-- W420 볼 Ø15 -->
   <xacro:property name="caster_x"    value="0.072"/>
+  <xacro:property name="caster_gap"  value="0.0015"/>  <!-- 시뮬레이션 전용: 볼과 바닥 사이 틈 -->
   <xacro:property name="cam_x"       value="0.103"/>   <!-- 웹캠 몸체 중심 -->
   <xacro:property name="cam_z"       value="0.1482"/>  <!-- 렌즈 중심 높이(지면 기준) -->
   <xacro:property name="lidar_z"     value="0.186"/>   <!-- X4 PRO 스캔면 높이(헤드 중간, 지면 기준) -->
@@ -145,7 +150,8 @@
     </link>
     <joint name="${name}_caster_joint" type="fixed">
       <parent link="base_link"/><child link="${name}_caster"/>
-      <origin xyz="${x} 0 ${caster_r - wheel_r}"/>
+      <!-- 볼을 1.5mm 띄워 바퀴가 확실히 무게를 받게 함 (4점 동시 접촉 방지) -->
+      <origin xyz="${x} 0 ${caster_r - wheel_r + caster_gap}"/>
     </joint>
     <gazebo reference="${name}_caster"><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
   </xacro:macro>
@@ -186,10 +192,18 @@
     <plugin filename="ignition-gazebo-diff-drive-system" name="ignition::gazebo::systems::DiffDrive">
       <left_joint>left_wheel_joint</left_joint>
       <right_joint>right_wheel_joint</right_joint>
-      <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheel_separation>${wheel_sep_eff}</wheel_separation>
       <wheel_radius>${wheel_r}</wheel_radius>
-      <max_velocity>${max_wheel_rad_s * wheel_r}</max_velocity>
-      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <!-- 속도 한계: 바퀴 최고 5.4rad/s → 직진 0.178m/s, 제자리 회전 2.2rad/s.
+           (max_velocity 하나만 쓰면 Fortress에서 왼쪽 회전만 0.178rad/s로 묶이는 문제가 있어 따로 지정) -->
+      <max_linear_velocity>${max_wheel_rad_s * wheel_r}</max_linear_velocity>
+      <min_linear_velocity>${-max_wheel_rad_s * wheel_r}</min_linear_velocity>
+      <max_angular_velocity>${2 * max_wheel_rad_s * wheel_r / wheel_sep}</max_angular_velocity>
+      <min_angular_velocity>${-2 * max_wheel_rad_s * wheel_r / wheel_sep}</min_angular_velocity>
+      <max_linear_acceleration>0.8</max_linear_acceleration>
+      <min_linear_acceleration>-0.8</min_linear_acceleration>
+      <max_angular_acceleration>4.0</max_angular_acceleration>
+      <min_angular_acceleration>-4.0</min_angular_acceleration>
       <topic>cmd_vel</topic>
       <odom_topic>odom</odom_topic>
       <tf_topic>tf</tf_topic>

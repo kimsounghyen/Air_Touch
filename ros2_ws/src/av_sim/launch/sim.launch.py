@@ -21,6 +21,7 @@ from launch_ros.parameter_descriptions import ParameterValue
 DEFAULT_SPAWN = {
     'test_arena.sdf': ('0.0', '-1.2', '0.0'),   # 아래쪽 빈 공간
     'lane_track.sdf': ('0.0', '-0.7', '0.0'),   # 차선 중앙, 반시계 방향
+    'house.sdf': ('-0.25', '-2.2', '0.0'),      # 복도 아래
 }
 
 

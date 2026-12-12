@@ -3,6 +3,7 @@
 DEFAULT_SPAWN = {
     'test_arena.sdf': (0.0, -1.2, 0.0),
     'lane_track.sdf': (0.0, -0.7, 0.0),
+    'house.sdf': (-0.25, -2.2, 0.0),
 }
 
 
