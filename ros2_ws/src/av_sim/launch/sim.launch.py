@@ -5,6 +5,7 @@ ros2 launch av_sim sim.launch.py [world:=test_arena.sdf|lane_track.sdf] [x:= y:=
 
 world를 lane_track.sdf로 주고 x,y를 안 주면 차선 시작점(0, -0.7)에 놓입니다.
 headless:=true 는 Gazebo 창 없이 서버만 띄웁니다(원격·저사양 PC·자동 테스트용).
+render_engine:=ogre 는 OpenGL 4.3 미만(예: WSL의 Mesa 23)에서 Gazebo가 꺼질 때 씁니다.
 """
 import os
 from ament_index_python.packages import get_package_share_directory
@@ -38,7 +39,8 @@ def _gazebo(context):
     pkg = get_package_share_directory('av_sim')
     world = os.path.join(pkg, 'worlds', LaunchConfiguration('world').perform(context))
     headless = LaunchConfiguration('headless').perform(context).lower() in ('1', 'true', 'yes')
-    gz_args = f'-r {"-s " if headless else ""}{world}'
+    engine = LaunchConfiguration('render_engine').perform(context)
+    gz_args = f'-r {"-s " if headless else ""}--render-engine {engine} {world}'
     return [IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
             get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
@@ -75,6 +77,8 @@ def generate_launch_description():
         DeclareLaunchArgument('y', default_value=''),
         DeclareLaunchArgument('yaw', default_value=''),
         DeclareLaunchArgument('headless', default_value='false'),
+        DeclareLaunchArgument('render_engine', default_value='ogre2',
+                              description='ogre2(기본) 또는 ogre. WSL 등 OpenGL 4.3 미만 환경에서는 ogre'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('rviz_config', default_value=os.path.join(pkg, 'rviz', 'av_sim.rviz')),
         DeclareLaunchArgument('cam_w', default_value='640'),

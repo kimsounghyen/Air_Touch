@@ -69,9 +69,17 @@ ros2 run av_navigation goal_tour.py --ros-args -p use_sim_time:=true \
 다른 곳에서 출발했으면 RViz **2D Pose Estimate**로 현재 위치를 찍어 주세요.
 
 ### 공통 옵션
+- `render_engine:=ogre` Gazebo가 켜지자마자 `GL3PlusTextureGpu::copyTo` 오류로 꺼질 때 (OpenGL 4.3 미만, 예: WSL2 Ubuntu 22.04의 Mesa 23.2)
 - `headless:=true` Gazebo 창 없이 (저사양 PC·원격)
 - `rviz:=false` RViz 끄기
 - 느리면 카메라를 줄이기: `cam_w:=320 cam_h:=240 cam_fps:=10` (SLAM/Nav2 런치는 기본이 이미 320x240 10fps)
+
+## Windows (WSL2)에서
+1. PowerShell: `wsl --install -d Ubuntu-22.04` (ROS 2 Humble은 22.04 전용)
+2. 22.04 안에서 위 1~3 단계 그대로
+3. NVIDIA 노트북이면 `export MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` (안 하면 내장 그래픽이 잡힐 수 있음)
+4. 22.04 기본 Mesa는 OpenGL 4.2라 ogre2가 꺼짐 → 실행할 때 `render_engine:=ogre`
+   그래도 안 되면 `export LIBGL_ALWAYS_SOFTWARE=1` + `headless:=true` (CPU로 그림, 느림)
 
 ## 4. 이 저장소에서 검증한 결과 (2026-12-12)
 

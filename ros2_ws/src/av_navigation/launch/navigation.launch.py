@@ -54,7 +54,7 @@ def _nav(context):
         PythonLaunchDescriptionSource(os.path.join(bringup, 'launch', 'navigation_launch.py')),
         launch_arguments=common.items())
     sim_args = {'world': world, 'x': str(x), 'y': str(y), 'yaw': str(yaw), 'rviz': 'false',
-                'headless': lc('headless'), 'cam_w': lc('cam_w'), 'cam_h': lc('cam_h'),
+                'headless': lc('headless'), 'render_engine': lc('render_engine'), 'cam_w': lc('cam_w'), 'cam_h': lc('cam_h'),
                 'cam_fps': lc('cam_fps')}
     sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
@@ -79,6 +79,7 @@ def generate_launch_description():
         DeclareLaunchArgument('use_sim_time', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('headless', default_value='false'),
+        DeclareLaunchArgument('render_engine', default_value='ogre2'),
         DeclareLaunchArgument('cam_w', default_value='320'),
         DeclareLaunchArgument('cam_h', default_value='240'),
         DeclareLaunchArgument('cam_fps', default_value='10'),
