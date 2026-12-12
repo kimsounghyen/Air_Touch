@@ -1,0 +1,32 @@
+# OpenRB-150 브리지 설정 (ros2 launch av_bringup bringup.launch.py 가 읽음)
+openrb_bridge:
+  ros__parameters:
+    port: /dev/openrb            # udev 규칙이 만드는 고정 이름 (없으면 /dev/ttyACM0)
+    baud: 115200                 # USB CDC라 실제 속도와 무관, 펌웨어 PC_BAUD와 맞춤
+
+    # 차체 치수 (샤시 v1 / URDF와 같아야 함)
+    wheel_radius: 0.033          # [m] 바퀴 Ø66
+    wheel_separation: 0.160      # [m] 좌우 바퀴 중심 간격
+    left_dir: 1                  # 모터 장착 방향 보정 (전진할 때 모터 회전 부호)
+    right_dir: -1                # 좌우 대칭 장착이라 오른쪽은 반대
+
+    # 속도 제한 (XL430-W250T + Ø66 바퀴 실제 최고 약 0.178 m/s ≈ 51.5rpm)
+    max_linear: 0.15             # [m/s] 시뮬레이션과 맞춤 (하드웨어 한계 약 0.178 m/s보다 여유)
+    max_angular: 2.0             # [rad/s]
+    max_wheel_rpm: 50.0          # 바퀴 하나 기준. 넘으면 v, w를 같은 비율로 줄여 궤적(곡률) 유지
+    max_linear_accel: 0.5        # [m/s^2]
+    max_angular_accel: 4.0       # [rad/s^2]
+
+    cmd_timeout: 0.5             # [s] /cmd_vel이 이 시간 동안 안 오면 정지
+    control_rate: 20.0           # [Hz] OpenRB로 명령 보내는 주기 (펌웨어 워치독 300ms보다 충분히 빠르게)
+    publish_rate: 50.0           # [Hz] /odom, /joint_states 발행 주기 (OpenRB 보고 주기 50Hz)
+
+    odom_frame: odom
+    base_frame: base_footprint
+    publish_tf: true             # 나중에 robot_localization(EKF)을 쓰면 false
+    left_wheel_joint: left_wheel_joint
+    right_wheel_joint: right_wheel_joint
+
+    # 배터리 보호: XL430이 읽은 입력 전압이 이 값 아래로 hold초 동안 머물면 모터를 멈추고 잠금
+    low_voltage_cutoff: 10.0     # [V] 3S 기준 셀당 약 3.33V
+    low_voltage_hold: 3.0        # [s]

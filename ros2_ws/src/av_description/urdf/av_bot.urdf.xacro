@@ -1,27 +1,34 @@
 <?xml version="1.0"?>
-<!-- 자율주행차 v0 시뮬레이션 모델
-     치수 출처: 샤시 초안 v0.1 (200x136 판 3장, 1->2층 45mm, 2->3층 55mm)
+<!-- 자율주행차 로봇 모델 (실차 + 시뮬레이션 공용, 이 파일 하나만 고치면 둘 다 반영됨)
+     치수 출처: 샤시 v1 조립품 (chassis_v1_assembly.step / dims.json)
+       판 3장: 1층 200x136 (윗면 50.2mm), 2층 200x136 (윗면 98.2mm), 3층 150x136 (윗면 156.2mm), 두께 3mm
+       바퀴 Ø66 x 18, 좌우 중심 간격 160mm, 바퀴 축은 차체 중앙(x=0)
+       볼캐스터 W420 앞뒤 x=±72mm, 라이다 YDLIDAR X4 PRO 3층 중앙
      좌표: x 앞, y 왼쪽, z 위 (ROS REP-103). 단위 m, kg -->
 <robot name="av_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
   <!-- ===== 주요 치수 (실차 바뀌면 여기만 고치면 됨) ===== -->
   <xacro:property name="wheel_r"     value="0.033"/>   <!-- 바퀴 Ø66 -->
   <xacro:property name="wheel_w"     value="0.018"/>
-  <xacro:property name="wheel_sep"   value="0.160"/>   <!-- 바퀴 간격 -->
+  <xacro:property name="wheel_sep"   value="0.160"/>   <!-- 좌우 바퀴 중심 간격 -->
   <xacro:property name="plate_l"     value="0.200"/>
+  <xacro:property name="plate3_l"    value="0.150"/>
   <xacro:property name="plate_w"     value="0.136"/>
   <xacro:property name="plate_t"     value="0.003"/>
-  <xacro:property name="z1"          value="0.050"/>   <!-- 지면~1층 판 아랫면 -->
-  <xacro:property name="z2"          value="0.098"/>
-  <xacro:property name="z3"          value="0.156"/>
-  <xacro:property name="caster_r"    value="0.0095"/>  <!-- 볼 Ø19 -->
-  <xacro:property name="caster_x"    value="0.080"/>
+  <xacro:property name="z1"          value="0.0472"/>  <!-- 지면~1층 판 아랫면 -->
+  <xacro:property name="z2"          value="0.0952"/>  <!-- 지면~2층 판 아랫면 -->
+  <xacro:property name="z3"          value="0.1532"/>  <!-- 지면~3층 판 아랫면 -->
+  <xacro:property name="caster_r"    value="0.0075"/>  <!-- W420 볼 Ø15 -->
+  <xacro:property name="caster_x"    value="0.072"/>
+  <xacro:property name="lidar_z"     value="0.183"/>   <!-- 지면~라이다 스캔면 (X4 PRO 헤드 중간 높이 추정) -->
   <xacro:property name="max_wheel_rad_s" value="5.4"/> <!-- XL430 12V 약 61rpm 무부하 -->
 
-  <!-- 센서 설정 (시뮬레이션 부하 조절용) -->
-  <xacro:arg name="cam_w"   default="640"/>
-  <xacro:arg name="cam_h"   default="480"/>
-  <xacro:arg name="cam_fps" default="30"/>
+  <!-- 설정값: 실차 bringup / 시뮬레이션 런치에서 바꿀 수 있음 -->
+  <xacro:arg name="cam_w"     default="640"/>
+  <xacro:arg name="cam_h"     default="480"/>
+  <xacro:arg name="cam_fps"   default="30"/>
+  <!-- 라이다 0도 방향 보정. 실차에서 앞쪽 물체가 RViz 뒤쪽에 보이면 3.14159로 -->
+  <xacro:arg name="lidar_yaw" default="0.0"/>
 
   <xacro:property name="PI" value="3.14159265"/>
 
@@ -46,7 +53,7 @@
     <origin xyz="0 0 ${wheel_r}"/>
   </joint>
 
-  <!-- 차체: 판 3장 + 서포트 + 배터리/PCB/모터를 질량 덩어리로 근사 -->
+  <!-- 차체: 판 3장 + 배터리/보드/모터를 질량 덩어리로 근사 -->
   <link name="base_link">
     <visual name="plate1">
       <origin xyz="0 0 ${z1 - wheel_r + plate_t/2}"/>
@@ -58,19 +65,23 @@
     </visual>
     <visual name="plate3">
       <origin xyz="0 0 ${z3 - wheel_r + plate_t/2}"/>
-      <geometry><box size="${plate_l - 0.08} ${plate_w} ${plate_t}"/></geometry><material name="plate"/>
+      <geometry><box size="${plate3_l} ${plate_w} ${plate_t}"/></geometry><material name="plate"/>
     </visual>
-    <visual name="battery"> <!-- 3S 6000mAh 137x43x31, 1층 오른쪽 -->
-      <origin xyz="0 -0.040 ${z1 - wheel_r + plate_t + 0.0155}"/>
+    <visual name="battery"> <!-- 3S 6000mAh 137x43x31, 1층 위 오른쪽 -->
+      <origin xyz="0 -0.040 ${z1 + plate_t - wheel_r + 0.0155}"/>
       <geometry><box size="0.137 0.043 0.031"/></geometry><material name="red"/>
     </visual>
-    <visual name="power_pcb"> <!-- 95x60, 1층 왼쪽 -->
-      <origin xyz="0 0.035 ${z1 - wheel_r + plate_t + 0.008}"/>
-      <geometry><box size="0.095 0.060 0.016"/></geometry><material name="green"/>
+    <visual name="jetson"> <!-- J401 캐리어 + Orin NX + 방열판, 2층 뒤쪽 -->
+      <origin xyz="-0.056 0 ${z2 + plate_t - wheel_r + 0.022}"/>
+      <geometry><box size="0.080 0.100 0.038"/></geometry><material name="green"/>
+    </visual>
+    <visual name="openrb"> <!-- OpenRB-150, 2층 앞쪽 -->
+      <origin xyz="0.032 0 ${z2 + plate_t - wheel_r + 0.008}"/>
+      <geometry><box size="0.025 0.066 0.004"/></geometry><material name="blue"/>
     </visual>
     <visual name="motors"> <!-- XL430 2개, 1층 판 아래 -->
-      <origin xyz="0 0 ${z1 - wheel_r - 0.017}"/>
-      <geometry><box size="0.0465 0.110 0.034"/></geometry><material name="grey"/>
+      <origin xyz="-0.012 0 ${z1 - wheel_r - 0.0142}"/>
+      <geometry><box size="0.0464 0.133 0.0284"/></geometry><material name="grey"/>
     </visual>
     <collision>
       <origin xyz="0 0 ${(z1 + z3 + plate_t)/2 - wheel_r}"/>
@@ -120,7 +131,7 @@
   <xacro:caster name="front" x="${caster_x}"/>
   <xacro:caster name="rear"  x="${-caster_x}"/>
 
-  <!-- 웹캠: 2층 앞 -->
+  <!-- 웹캠: 2층 앞, 약 15도 아래로 -->
   <link name="camera_link">
     <visual><geometry><box size="0.030 0.094 0.030"/></geometry><material name="black"/></visual>
     <collision><geometry><box size="0.030 0.094 0.030"/></geometry></collision>
@@ -128,27 +139,37 @@
   </link>
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/><child link="camera_link"/>
-    <origin xyz="0.085 0 ${z2 - wheel_r + plate_t + 0.015}" rpy="0 0.26 0"/> <!-- 약 15도 아래로 -->
+    <origin xyz="0.085 0 ${z2 + plate_t - wheel_r + 0.015}" rpy="0 0.26 0"/>
   </joint>
-  <!-- 이미지 좌표계(z 앞) -->
+  <!-- 이미지 좌표계(z 앞, x 오른쪽, y 아래). usb_cam과 Gazebo 카메라 모두 이 frame으로 발행 -->
   <link name="camera_optical_frame"/>
   <joint name="camera_optical_joint" type="fixed">
     <parent link="camera_link"/><child link="camera_optical_frame"/>
     <origin rpy="${-PI/2} 0 ${-PI/2}"/>
   </joint>
 
-  <!-- 라이다: 3층 위 중앙 (RPLIDAR C1 기준 Ø56x41) -->
+  <!-- 라이다: YDLIDAR X4 PRO, 3층 중앙. lidar_link 원점 = 스캔면 중심 -->
   <link name="lidar_link">
-    <visual><origin xyz="0 0 -0.0205"/><geometry><cylinder radius="0.028" length="0.041"/></geometry><material name="blue"/></visual>
-    <collision><origin xyz="0 0 -0.0205"/><geometry><cylinder radius="0.028" length="0.041"/></geometry></collision>
-    <inertial><origin xyz="0 0 -0.0205"/><mass value="0.11"/><xacro:cyl_inertia m="0.11" r="0.028" h="0.041"/></inertial>
+    <visual name="x4pro_head"> <!-- 회전 헤드 Ø68.6 x 22.4 -->
+      <origin xyz="0 0 ${(0.1718 + 0.1942)/2 - lidar_z}"/>
+      <geometry><cylinder radius="0.0343" length="0.0224"/></geometry><material name="blue"/>
+    </visual>
+    <visual name="x4pro_base"> <!-- 베이스 101 x 71 x 4, 모터 쪽(+x)으로 치우침 -->
+      <origin xyz="0.0046 0 ${0.1632 - lidar_z}"/>
+      <geometry><box size="0.1009 0.0712 0.004"/></geometry><material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${(0.1612 + 0.1942)/2 - lidar_z}"/>
+      <geometry><cylinder radius="0.0343" length="0.033"/></geometry>
+    </collision>
+    <inertial><mass value="0.18"/><xacro:cyl_inertia m="0.18" r="0.0343" h="0.033"/></inertial>
   </link>
   <joint name="lidar_joint" type="fixed">
     <parent link="base_link"/><child link="lidar_link"/>
-    <origin xyz="0 0 ${z3 - wheel_r + plate_t + 0.041}"/> <!-- 링크 원점 = 라이다 윗면 근처(스캔면 근사) -->
+    <origin xyz="0 0 ${lidar_z - wheel_r}" rpy="0 0 $(arg lidar_yaw)"/>
   </joint>
 
-  <!-- ================= Gazebo (Fortress / ros_gz) ================= -->
+  <!-- ================= Gazebo (Fortress / ros_gz) — 실차에서는 무시됨 ================= -->
   <gazebo>
     <plugin filename="ignition-gazebo-diff-drive-system" name="ignition::gazebo::systems::DiffDrive">
       <left_joint>left_wheel_joint</left_joint>
@@ -169,6 +190,7 @@
     </plugin>
   </gazebo>
 
+  <!-- X4 PRO: 0.12~10m, 5k 샘플/s, 10Hz 회전 → 한 바퀴 500점 -->
   <gazebo reference="lidar_link">
     <sensor name="lidar" type="gpu_lidar">
       <ignition_frame_id>lidar_link</ignition_frame_id>
@@ -177,9 +199,9 @@
       <always_on>true</always_on>
       <visualize>true</visualize>
       <lidar>
-        <scan><horizontal><samples>720</samples><resolution>1</resolution>
+        <scan><horizontal><samples>500</samples><resolution>1</resolution>
           <min_angle>${-PI}</min_angle><max_angle>${PI}</max_angle></horizontal></scan>
-        <range><min>0.10</min><max>12.0</max><resolution>0.01</resolution></range>
+        <range><min>0.12</min><max>10.0</max><resolution>0.01</resolution></range>
         <noise><type>gaussian</type><mean>0</mean><stddev>0.01</stddev></noise>
       </lidar>
     </sensor>

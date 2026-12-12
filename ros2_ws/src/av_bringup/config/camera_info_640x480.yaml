@@ -1,0 +1,24 @@
+# 임시 내부 파라미터: 수평 화각 78도 가정, 왜곡 없음 (fx = 320 / tan(39°) ≈ 395.2)
+# 실제 웹캠으로 보정한 뒤 이 파일을 덮어쓰세요:
+#   ros2 run camera_calibration cameracalibrator --size 8x6 --square 0.025 \
+#     --ros-args -r image:=/camera/image_raw -p camera:=/camera
+image_width: 640
+image_height: 480
+camera_name: webcam
+camera_matrix:
+  rows: 3
+  cols: 3
+  data: [395.2, 0.0, 320.0, 0.0, 395.2, 240.0, 0.0, 0.0, 1.0]
+distortion_model: plumb_bob
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.0, 0.0, 0.0, 0.0, 0.0]
+rectification_matrix:
+  rows: 3
+  cols: 3
+  data: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+projection_matrix:
+  rows: 3
+  cols: 4
+  data: [395.2, 0.0, 320.0, 0.0, 0.0, 395.2, 240.0, 0.0, 0.0, 0.0, 1.0, 0.0]

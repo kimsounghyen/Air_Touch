@@ -34,3 +34,6 @@ _autosave-*
 Thumbs.db
 .vscode/
 .idea/
+
+# 설치 스크립트가 받아 오는 외부 소스 (setup/install_ydlidar.sh)
+ros2_ws/src/third_party/

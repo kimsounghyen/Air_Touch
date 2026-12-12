@@ -17,8 +17,10 @@ def generate_launch_description():
     world = LaunchConfiguration('world')
     use_rviz = LaunchConfiguration('rviz')
 
+    desc_pkg = get_package_share_directory('av_description')
+    # 실차와 같은 URDF (av_description 패키지) 를 사용
     robot_description = ParameterValue(Command([
-        'xacro ', os.path.join(pkg, 'urdf', 'av_bot.urdf.xacro'),
+        'xacro ', os.path.join(desc_pkg, 'urdf', 'av_bot.urdf.xacro'),
         ' cam_w:=', LaunchConfiguration('cam_w'),
         ' cam_h:=', LaunchConfiguration('cam_h'),
         ' cam_fps:=', LaunchConfiguration('cam_fps'),
@@ -42,7 +44,7 @@ def generate_launch_description():
                                'use_sim_time': True}])
 
     rviz = Node(package='rviz2', executable='rviz2', condition=IfCondition(use_rviz),
-                arguments=['-d', os.path.join(pkg, 'rviz', 'av_sim.rviz')],
+                arguments=['-d', os.path.join(desc_pkg, 'rviz', 'av_bot.rviz')],
                 parameters=[{'use_sim_time': True}])
 
     return LaunchDescription([
