@@ -10,7 +10,7 @@ PC에서 수정하고 `git push`, 젯슨에서는 `git pull`만 하면 최신 �
 | 구분 | 부품 |
 |---|---|
 | 연산장치 | Jetson Orin NX, ROBOTIS OpenRB-150 |
-| 센서 | 웹캠 FHD 1080p, 2D 라이다 |
+| 센서 | 웹캠 FHD 1080p, YDLIDAR X4 PRO |
 | 구동부 | ROBOTIS XL430-W250-T ×2 (차동구동) |
 | 전원부 | 3S LiPo (XT60), 전원 분배 PCB v1.2, XT60(F)-DC5525(M), XL4015 벅컨버터 |
 | 기구 | Fusion 360 설계, M규격 나사 |
@@ -24,7 +24,9 @@ autonomous-mobile-bot/
 │   ├── jetson/               젯슨에서 돌리는 파이썬 (openrb_bridge.py, demo_drive.py)
 │   └── README.md             통신 프로토콜, 지연 시간, 사용법
 ├── ros2_ws/                  ROS 2 Humble 워크스페이스 (젯슨에서 그대로 colcon build)
-│   └── src/av_sim/           Gazebo 시뮬레이션 패키지 (URDF, 월드, 런치)
+│   ├── src/av_sim/           Gazebo 시뮬레이션 (URDF, 월드, 런치)
+│   ├── src/av_navigation/    SLAM Toolbox 지도 작성 + Nav2 목표 주행
+│   └── src/av_lane/          웹캠 차선 인식 + 차선 추종
 ├── hardware/
 │   ├── power_pcb/            전원 분배 보드 KiCad 원본, 거버, BOM, JLCPCB 조립 파일
 │   └── chassis/              샤시 3D 미리보기 (Fusion 360 원본은 여기에 추가 예정)
@@ -84,15 +86,17 @@ cd ~/autonomous-mobile-bot/motor_control/jetson
 python3 demo_drive.py --port /dev/ttyACM0
 ```
 
-시뮬레이션 (Ubuntu 22.04 PC, ROS 2 Humble + Gazebo Fortress):
+시뮬레이션 자율주행 (Ubuntu 22.04 PC, ROS 2 Humble + Gazebo Fortress, 설치는 [ros2_ws/README.md](ros2_ws/README.md)):
 ```bash
 cd ~/autonomous-mobile-bot/ros2_ws
 colcon build --symlink-install && source install/setup.bash
-ros2 launch av_sim sim.launch.py
+ros2 launch av_lane lane_following.launch.py            # 카메라로 차선 따라 달리기
+ros2 launch av_navigation slam.launch.py explore:=true  # 라이다로 지도 만들기
+ros2 launch av_navigation navigation.launch.py          # 저장 지도에서 목표 지점 주행
 ```
 
 자세한 내용은 각 폴더의 README를 보세요:
-[motor_control](motor_control/README.md) · [av_sim](ros2_ws/src/av_sim/README.md) · [power_pcb](hardware/power_pcb/README.md)
+[motor_control](motor_control/README.md) · [ros2_ws](ros2_ws/README.md) · [av_sim](ros2_ws/src/av_sim/README.md) · [power_pcb](hardware/power_pcb/README.md)
 
 ## 올리지 않는 것
 
