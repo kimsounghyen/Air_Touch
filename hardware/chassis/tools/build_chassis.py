@@ -287,7 +287,8 @@ for nm in PRINT:
     # 판은 DXF 외곽(레이저 커팅용)도
     if nm.startswith("plate"):
         try:
-            cq.exporters.export(cq.Workplane("XY").add(parts[nm][0].val()).section(), f"{OUT}/parts/{nm}.dxf")
+            z0 = parts[nm][0].val().BoundingBox().zmin
+            cq.exporters.export(cq.Workplane("XY").add(parts[nm][0].translate((0, 0, -z0)).faces("<Z").vals()), f"{OUT}/parts/{nm}.dxf")
         except Exception as e:
             print("dxf skip", nm, e)
 # 간섭 검사
