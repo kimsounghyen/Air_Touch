@@ -37,12 +37,12 @@ slam_toolbox:
     scan_buffer_maximum_scan_distance: 8.0
     link_match_minimum_response_fine: 0.1
     link_scan_maximum_distance: 1.5
-    loop_search_maximum_distance: 3.0
+    loop_search_maximum_distance: 2.0     # 방들이 비슷하게 생겨서 멀리 있는 곳과 잘못 이어 붙이지 않도록 좁게
     do_loop_closing: true
     loop_match_minimum_chain_size: 10
     loop_match_maximum_variance_coarse: 3.0
-    loop_match_minimum_response_coarse: 0.35
-    loop_match_minimum_response_fine: 0.45
+    loop_match_minimum_response_coarse: 0.5
+    loop_match_minimum_response_fine: 0.6     # 루프 클로저를 엄격하게(오도메트리가 정확해서 덜 필요)
 
     correlation_search_space_dimension: 0.5
     correlation_search_space_resolution: 0.01

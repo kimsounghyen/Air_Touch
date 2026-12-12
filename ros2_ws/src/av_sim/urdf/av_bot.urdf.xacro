@@ -14,10 +14,10 @@
   <xacro:property name="wheel_r"     value="0.033"/>   <!-- 바퀴 Ø66 -->
   <xacro:property name="wheel_w"     value="0.018"/>
   <xacro:property name="wheel_sep"   value="0.160"/>   <!-- 좌우 바퀴 중심 간격 -->
-  <!-- 시뮬레이션 전용 보정값: Gazebo(DART)에서 실제 회전량을 참값과 비교해 맞춘 바퀴 간격.
-       0.160을 그대로 쓰면 제자리 회전이 명령보다 약 13% 더 돌고 오도메트리도 그만큼 틀어짐.
+  <!-- 오도메트리용 바퀴 간격. 바퀴 충돌 모양을 구(접지점 1개)로 바꾼 뒤로는 실제 간격 그대로 맞음
+       (원통일 때는 접지 폭 18mm 때문에 회전 중 미끄러져 0.142로 억지 보정해야 했고, 그래도 오도메트리가 틀어졌음).
        실차에서는 OpenRB 쪽 오도메트리를 실측해서 따로 보정할 것 -->
-  <xacro:property name="wheel_sep_eff" value="0.142"/>
+  <xacro:property name="wheel_sep_eff" value="0.160"/>
   <xacro:property name="plate_l"     value="0.200"/>
   <xacro:property name="plate3_l"    value="0.150"/>
   <xacro:property name="plate_w"     value="0.136"/>
@@ -125,8 +125,8 @@
     <link name="${name}_wheel">
       <visual><origin rpy="${PI/2} 0 0"/>
         <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry><material name="black"/></visual>
-      <collision><origin rpy="${PI/2} 0 0"/>
-        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry></collision>
+      <!-- 충돌은 구로: 원통은 DART에서 접지 면이 넓어 제자리 회전 때 미끄러지고 오도메트리가 틀어짐 -->
+      <collision><geometry><sphere radius="${wheel_r}"/></geometry></collision>
       <inertial><origin rpy="${PI/2} 0 0"/><mass value="0.05"/>
         <xacro:cyl_inertia m="0.05" r="${wheel_r}" h="${wheel_w}"/></inertial>
     </link>
