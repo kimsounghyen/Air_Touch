@@ -1,0 +1,29 @@
+# 차선 인식/추종 파라미터 (샤시 v1, 웹캠 수평 장착 기준)
+lane_detector:
+  ros__parameters:
+    cam_height: 0.1482      # 렌즈 높이 (m) — URDF cam_z 와 같게
+    cam_pitch: 0.0          # 아래로 숙인 각도 (rad) — URDF cam_pitch 와 같게
+    cam_x: 0.117            # base_link 원점(바퀴축)에서 렌즈까지 앞쪽 거리 (m)
+    hfov: 1.36              # camera_info 없을 때만 사용 (약 78도)
+    process_width: 320
+    fwd_min: 0.28           # 수평 카메라라 렌즈 앞 약 0.25m 부터 바닥이 보임
+    fwd_max: 1.00
+    lat_max: 0.50
+    res: 0.005
+    lane_width: 0.40        # 트랙 흰 선 중심 사이 간격
+    white_thresh: 170
+    n_windows: 10
+    window_half_w: 0.06
+    min_pix: 15
+    lookahead: 0.35
+    publish_debug: true
+
+lane_follower:
+  ros__parameters:
+    speed: 0.12
+    min_speed: 0.05
+    max_angular: 1.5
+    curv_slowdown: 0.5
+    lost_timeout: 0.6
+    stop_distance: 0.25
+    front_half_angle: 0.35

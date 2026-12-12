@@ -37,6 +37,12 @@ Visualization Manager:
       Topic:
         Value: /camera/image_raw
         Reliability Policy: Best Effort
+    - Class: rviz_default_plugins/Image
+      Name: Lane Debug
+      Enabled: true
+      Topic:
+        Value: /lane/debug_image
+        Reliability Policy: Best Effort
   Global Options:
     Fixed Frame: odom
     Frame Rate: 30

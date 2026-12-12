@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>av_lane</name>
+  <version>0.1.0</version>
+  <description>웹캠 차선 인식(OpenCV, 버드아이뷰) + 차선 추종 제어</description>
+  <maintainer email="kimsounghyen@users.noreply.github.com">kimsounghyen</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>av_sim</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

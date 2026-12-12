@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
 project(av_sim)
 find_package(ament_cmake REQUIRED)
-install(DIRECTORY urdf launch worlds config rviz DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY urdf launch worlds config rviz tools DESTINATION share/${PROJECT_NAME})
 ament_package()

@@ -2,14 +2,14 @@
 <!-- 4x4m 연습장: 벽, 장애물 상자, 바닥 차선(흰 선) -->
 <sdf version="1.8">
   <world name="test_arena">
-    <physics name="1ms" type="ignored"><max_step_size>0.001</max_step_size><real_time_factor>1.0</real_time_factor></physics>
+    <physics name="2ms" type="ignored"><max_step_size>0.002</max_step_size><real_time_factor>1.0</real_time_factor></physics>
     <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
     <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
     <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
-    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors"/>  <!-- 렌더 엔진은 런치의 render_engine 인자로 정함 -->
 
     <light type="directional" name="sun">
-      <cast_shadows>true</cast_shadows><pose>0 0 10 0 0 0</pose>
+      <cast_shadows>false</cast_shadows><pose>0 0 10 0 0 0</pose>
       <diffuse>0.9 0.9 0.9 1</diffuse><specular>0.2 0.2 0.2 1</specular><direction>-0.4 0.2 -0.9</direction>
     </light>
 
