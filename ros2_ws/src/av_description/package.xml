@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>av_description</name>
+  <version>0.1.0</version>
+  <description>자율주행차 로봇 모델(URDF). 실차 bringup과 Gazebo 시뮬레이션이 같은 파일을 쓴다.</description>
+  <maintainer email="150234693+kimsounghyen@users.noreply.github.com">kimsounghyen</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

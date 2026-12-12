@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>av_bringup</name>
+  <version>0.1.0</version>
+  <description>실차(젯슨 오린 NX) 실행 런치·설정: 로봇 모델, OpenRB 브리지, YDLIDAR X4 PRO, USB 웹캠, 텔레옵</description>
+  <maintainer email="150234693+kimsounghyen@users.noreply.github.com">kimsounghyen</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>av_description</exec_depend>
+  <exec_depend>av_base</exec_depend>
+  <exec_depend>usb_cam</exec_depend>
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+  <exec_depend>teleop_twist_joy</exec_depend>
+  <exec_depend>joy</exec_depend>
+  <!-- ydlidar_ros2_driver 는 apt 패키지가 없어 setup/install_ydlidar.sh 가 소스로 받아 빌드함 -->
+  <export><build_type>ament_cmake</build_type></export>
+</package>

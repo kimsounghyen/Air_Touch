@@ -1,0 +1,16 @@
+# 자율주행차 USB 장치 고정 이름 (setup/install_udev.sh 가 /etc/udev/rules.d/ 에 복사)
+# 꽂는 순서와 상관없이 항상 같은 이름으로 열 수 있게 해 준다.
+
+# OpenRB-150 (ROBOTIS, USB CDC) → /dev/openrb
+# ModemManager가 ttyACM 장치를 모뎀으로 착각해 여는 것을 막는다.
+SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="2f5d", ATTRS{idProduct}=="2202", MODE="0666", GROUP="dialout", SYMLINK+="openrb", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# YDLIDAR X4 PRO ← USB to TTL 모듈 → /dev/ydlidar
+# 이 차에서 ttyUSB 로 잡히는 장치는 라이다 모듈 하나뿐이라, 흔한 USB-TTL 칩을 모두 /dev/ydlidar 로 묶는다.
+# 다른 USB-시리얼 장치를 추가로 꽂게 되면 ATTRS{serial}=="..." 를 붙여 구분하세요 (setup/find_usb_ids.sh 로 확인).
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", MODE="0666", GROUP="dialout", SYMLINK+="ydlidar"
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", MODE="0666", GROUP="dialout", SYMLINK+="ydlidar"
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", MODE="0666", GROUP="dialout", SYMLINK+="ydlidar"
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", MODE="0666", GROUP="dialout", SYMLINK+="ydlidar"
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015", MODE="0666", GROUP="dialout", SYMLINK+="ydlidar"
+SUBSYSTEM=="tty", KERNEL=="ttyUSB*", ATTRS{idVendor}=="067b", ATTRS{idProduct}=="2303", MODE="0666", GROUP="dialout", SYMLINK+="ydlidar"

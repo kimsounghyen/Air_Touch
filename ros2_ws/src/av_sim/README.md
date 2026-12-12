@@ -6,7 +6,7 @@ ROS 2 **Humble** + **Gazebo Fortress**(ros_gz) 기준, Ubuntu 22.04용입니다.
 ## 들어 있는 것
 | 파일 | 내용 |
 |---|---|
-| `urdf/av_bot.urdf.xacro` | 차량 모델: 200×136 판 3층, 바퀴 Ø66·간격 160mm 차동구동, 앞뒤 볼캐스터, 웹캠(2층 앞, 15° 아래), 라이다(3층 위, RPLIDAR C1 기준) |
+| `../av_description/urdf/av_bot.urdf.xacro` | 차량 모델 (실차와 공용, av_description 패키지로 옮김): 샤시 v1 판 3층, 바퀴 Ø66·간격 160mm 차동구동, 앞뒤 볼캐스터, 웹캠(2층 앞, 15° 아래), YDLIDAR X4 PRO(3층 중앙) |
 | `worlds/test_arena.sdf` | 4×4m 연습장: 벽, 장애물 3개, 바닥 흰 차선 사각 루프 |
 | `config/gz_bridge.yaml` | Gazebo↔ROS 2 토픽 연결 |
 | `launch/sim.launch.py` | Gazebo + 차량 생성 + 브리지 + RViz 한 번에 실행 |
@@ -49,11 +49,12 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
 느리면 카메라 해상도를 낮추세요: `ros2 launch av_sim sim.launch.py cam_w:=320 cam_h:=240 rviz:=false`
 
-## 실차와 맞출 값 (urdf 맨 위 property)
+## 실차와 맞출 값 (av_description/urdf/av_bot.urdf.xacro 맨 위 property)
 - `max_wheel_rad_s`: XL430-W250T 12V 무부하 약 61rpm → 5.4 rad/s. 3S(11.1~12.6V) 실측 후 수정
 - 질량 1.25kg(차체) + 바퀴·센서, 무게중심 오른쪽 10mm(배터리 치우침 반영)
 - 카메라 화각 78°, 실제 웹캠 사양 확인 후 `horizontal_fov` 수정
-- 라이다 모델 확정되면 `samples`, `range` 수정
+- 라이다: YDLIDAR X4 PRO 사양(0.12~10m, 10Hz, 500점/회전)으로 맞춰 둠
 
 ## 다음 단계
+실차 실행은 `av_bringup` 패키지([README](../av_bringup/README.md))에 있습니다. 토픽 이름이 같아서 여기서 만든 노드를 실차에 그대로 씁니다.
 미션이 정해지면 추가합니다: SLAM(slam_toolbox) + 자율이동(Nav2), 카메라 차선 추종 노드, 장애물 회피 등.

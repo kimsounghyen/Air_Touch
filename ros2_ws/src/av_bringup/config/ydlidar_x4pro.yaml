@@ -1,0 +1,26 @@
+# YDLIDAR X4 PRO (USB-TTL 모듈로 연결) — ydlidar_ros2_driver 공식 X4-Pro.yaml 기준
+ydlidar_ros2_driver_node:
+  ros__parameters:
+    port: /dev/ydlidar           # udev 규칙이 만드는 고정 이름 (없으면 /dev/ttyUSB0)
+    frame_id: lidar_link         # URDF의 라이다 링크
+    ignore_array: ""             # 샤시 기둥이 가리는 각도 제외 예) "-180,-170,170,180"
+    baudrate: 128000
+    lidar_type: 1                # TYPE_TRIANGLE
+    device_type: 0               # YDLIDAR_TYPE_SERIAL
+    isSingleChannel: true        # X4 PRO는 단방향 통신
+    intensity: false
+    intensity_bit: 0
+    sample_rate: 5               # 5k 샘플/s
+    abnormal_check_count: 4
+    fixed_resolution: true
+    reversion: false
+    inverted: false
+    auto_reconnect: true
+    support_motor_dtr: false     # 정품 어댑터 보드가 아니라 DTR 모터 제어 안 씀 (모터는 M_EN 상시 켜짐)
+    angle_max: 180.0
+    angle_min: -180.0
+    range_max: 10.0              # X4 PRO 사양 0.12 ~ 10 m
+    range_min: 0.12
+    frequency: 10.0              # 스캔 주기 [Hz] (6~12)
+    invalid_range_is_inf: false
+    debug: false

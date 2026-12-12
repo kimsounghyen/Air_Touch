@@ -1,0 +1,25 @@
+# FHD USB 웹캠 (usb_cam 0.8.x). 토픽: /camera/image_raw, /camera/camera_info
+# 처리 부하를 고려해 640x480 30fps로 시작 (시뮬레이션 기본값과 같음). 1280x720도 가능
+/**:
+  ros__parameters:
+    video_device: /dev/video0    # 웹캠 하나만 꽂으면 보통 video0. 여러 개면 /dev/v4l/by-id/... 사용
+    framerate: 30.0
+    io_method: mmap
+    frame_id: camera_optical_frame
+    pixel_format: mjpeg2rgb      # 대부분의 FHD 웹캠은 MJPEG에서만 30fps가 나옴
+    av_device_format: YUV422P
+    image_width: 640
+    image_height: 480
+    camera_name: webcam
+    camera_info_url: package://av_bringup/config/camera_info_640x480.yaml
+    brightness: -1
+    contrast: -1
+    saturation: -1
+    sharpness: -1
+    gain: -1
+    auto_white_balance: true
+    white_balance: 4000
+    autoexposure: true
+    exposure: 100
+    autofocus: false
+    focus: -1

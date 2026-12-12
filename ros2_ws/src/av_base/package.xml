@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>av_base</name>
+  <version>0.1.0</version>
+  <description>OpenRB-150(XL430 x2 차동구동) USB 시리얼 브리지: /cmd_vel 구독, /odom·TF·/joint_states·/battery_state 발행</description>
+  <maintainer email="150234693+kimsounghyen@users.noreply.github.com">kimsounghyen</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>python3-serial</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export><build_type>ament_python</build_type></export>
+</package>
