@@ -2,6 +2,7 @@
 좌표: X 앞(+), Y 왼쪽(+), Z 위. 단위 mm. 원점 = 두 바퀴 축 중심의 바닥면.
 """
 import cadquery as cq, os, json, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1]
 os.makedirs(OUT + "/parts", exist_ok=True)
 
@@ -97,16 +98,15 @@ add("standoff_M3x55", s, (0.75, 0.75, 0.72))
 
 # ---------------- XL430 x2 ----------------
 def xl430(side):
-    # ROBOTIS 공식 신형 STEP 실측: 케이스 X -35.25~11.25, 두께 34(Y), 폭 28.5(Z), 혼 Ø20.5 x 3.5 (케이스 면 +2.0), 허브 +3.0, 아이들러 허브 +3.6
-    yc = side * 46.5
-    body = box(XL_H, XL_D, XL_W, XL_HORN_FROM_END - XL_H / 2, yc, AXLE_Z - XL_W / 2)
-    def ycyl(r, y0, y1):
-        lo, hi = min(y0, y1), max(y0, y1)
-        return cq.Workplane("XZ").circle(r).extrude(-(hi - lo)).translate((0, lo, AXLE_Z))
-    f_out, f_in = yc + side * 17, yc - side * 17
-    horn = ycyl(10.25, f_out - side * 1.5, f_out + side * 2.0).union(ycyl(3.95, f_out, f_out + side * 3.0))
-    idl = ycyl(10.25, f_in + side * 1.5, f_in - side * 2.0).union(ycyl(4.0, f_in, f_in - side * 3.6))
-    return body.union(horn).union(idl)
+    # 공식 STEP 치수 + 실물 사진 형상 (xl430_geom.py, Fusion 스크립트와 같은 정의)
+    from xl430_cq import build as _xl_build
+    bodies = _xl_build()
+    w = None
+    for b in bodies.values():
+        w = b if w is None else w.union(b)
+    if side < 0:
+        w = w.rotate((0, 0, 0), (1, 0, 0), 180)
+    return w.translate((0, side * 46.5, AXLE_Z))
 add("XL430_left", xl430(1), (0.25, 0.27, 0.3))
 add("XL430_right", xl430(-1), (0.25, 0.27, 0.3))
 
@@ -236,7 +236,7 @@ def bracket(side):
         top = top.cut(cq.Workplane("XY").center(dx, dy).circle(1.45).extrude(BRK_T))   # M2.6 통과 구멍 Ø2.9
     # 안쪽 정렬 립(모터 안쪽 면을 잡아줌) + 앞뒤 끝 멈춤턱
     lip_y = -side * (XL_D / 2 + 1.0)
-    lip = cq.Workplane("XY").box(21, 2.0, 10, centered=(True, True, False)).translate((-10.5, lip_y, -10))   # 아이들러 피해서 뒤쪽만
+    lip = cq.Workplane("XY").box(12, 2.0, 10, centered=(True, True, False)).translate((-15, lip_y, -10))   # 아이들러·커넥터 피해서 뒤쪽만
     stop = cq.Workplane("XY").box(2.0, XL_D - 4, 6, centered=(True, True, False)).translate((-XL_H / 2 - 1.0, 0, -6))
     b = top.union(lip).union(stop)
     return b.translate((XL_XC, yc, P1 - BRK_T))

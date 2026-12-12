@@ -209,7 +209,7 @@ def make_bracket(root, side):
     p = Part(root, nm, XL_XC, side * XL_YC, P1 - BRK_T)
     p.box(0, 0, 70, 38, 0, "bracket_t", NEW)
     p.fillet_vertical(4, 35, 19)
-    p.box(-10.5, -side * (XL_D / 2 + 1.0), 21, 2.0, -10, 10, JOIN)        # 안쪽 정렬 립 (아이들러 피해 뒤쪽만)
+    p.box(-15, -side * (XL_D / 2 + 1.0), 12, 2.0, -10, 10, JOIN)        # 안쪽 정렬 립 (아이들러·커넥터 피해 뒤쪽만)
     p.box(-XL_H / 2 - 1.0, 0, 2.0, XL_D - 4, -6, 6, JOIN)                  # 뒤쪽 멈춤턱
     p.holes([(dx, dy) for dx in (-30, 30) for dy in (-12, 12)], 3.3, 0, "bracket_t")
     # XL430 옆면 탭 구멍 (ROBOTIS 공식 신형 STEP 실측: 혼 축 기준 X -28 / -4, 두께 가운데 기준 ±6) -> M2.6 통과 Ø2.9
