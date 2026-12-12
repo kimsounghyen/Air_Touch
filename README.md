@@ -27,7 +27,7 @@ autonomous-mobile-bot/
 │   └── src/av_sim/           Gazebo 시뮬레이션 패키지 (URDF, 월드, 런치)
 ├── hardware/
 │   ├── power_pcb/            전원 분배 보드 KiCad 원본, 거버, BOM, JLCPCB 조립 파일
-│   └── chassis/              샤시 3D 미리보기 (Fusion 360 원본은 여기에 추가 예정)
+│   └── chassis/              샤시 v1 STEP 조립품, 판·브래킷·마운트 STL/DXF, 생성 스크립트
 ├── docs/images/              구성도, 샤시·PCB 이미지
 └── requirements.txt          파이썬 패키지 목록
 ```
