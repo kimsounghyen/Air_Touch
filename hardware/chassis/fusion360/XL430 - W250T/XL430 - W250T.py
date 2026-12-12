@@ -1,185 +1,222 @@
-"""XL430-W250T 모델 (Fusion 스크립트)
+"""XL430-W250T (2018년 신형) 모델 — Fusion 스크립트
 
-이 파일 내용을 "XL430 - W250T.py"에 통째로 덮어쓰고, Fusion에서 Shift+S > 스크립트 > XL430 - W250T > 실행.
+이 파일 내용을 "XL430 - W250T.py"에 통째로 덮어쓰고 Fusion에서 Shift+S > 스크립트 > XL430 - W250T > 실행.
 지금 열려 있는 디자인에 "XL430-W250T" 컴포넌트를 하나 만듭니다.
-  - 본체 28.5 x 46.5 x 34 (ROBOTIS 공개 치수), 모서리 R1.5
-  - 혼 HN11-I101 근사 (Ø20 x 3, 가운데 구멍 + PCD16 M2 구멍 8개), 반대쪽 아이들러 보스
-  - 위·아래 옆면 셀프태핑 구멍 4개씩 (Ø2.2, 깊이 4, 간격은 임시값 20 x 16)
-  - 뒤쪽 아랫면 커넥터 자리 2개
 
-좌표: 혼 축 = Y축, 혼 중심 = 원점, 혼은 +Y 쪽, 본체는 -Y 쪽. 단위 mm.
-샤시 v1의 왼쪽 모터 자리에 두려면 컴포넌트를 (X 0, Y 63.5, Z 33)으로 옮기면 됩니다.
+치수는 ROBOTIS 공식 신형 STEP(XL430-W250-T New)을 직접 측정한 값입니다.
+  - 케이스 28.5 x 46.5 x 34, 혼 축은 앞끝에서 11.25
+  - 출력 혼 Ø20.5 x 3.5 (케이스 면에서 2.0 튀어나옴), PCD16 구멍 8개 (Ø2.0 x4, Ø1.7 x4), 허브는 케이스 면 +3.0
+  - 반대쪽 아이들러 (같은 구멍 배치, 허브는 케이스 면 +3.6)
+  - 위·아래 면 셀프태핑 구멍 각 4개: 혼 축에서 길이 방향 -4 / -28, 두께 방향 ±6 (24 x 12), Ø2.1 깊이 4
+  - 앞·뒤 끝면 탭 구멍 각 4개 (12 x 16), 아이들러 면 탭 구멍 2개, 케이스 나사 자리 4곳
+  - 커넥터 입구 (위·아래 면에 하나씩)
+
+좌표: 원점 = 혼 축 위, 케이스 두께의 가운데. 출력 혼이 +Y. 단위 mm.
+샤시 v1의 왼쪽 모터 자리에 두려면 컴포넌트를 (X 0, Y 46.5, Z 33)으로 옮기면 됩니다.
 """
 
 import traceback
-import math
 import adsk.core
 import adsk.fusion
 
 app = adsk.core.Application.get()
 ui = app.userInterface
 
-# ---------------- XL430-W250T 치수 (mm) ----------------
-# 본체 W 28.5 (Z) x H 46.5 (X) x D 34 (Y). 혼 축이 로컬 원점의 Y축.
+# ---------------- XL430-W250T (2018년 신형) 치수 ----------------
+# ROBOTIS 공식 STEP(XL430-W250-T New, e-Manual 도면 다운로드 no=773)을 측정한 값. 단위 mm.
+# 좌표: 원점 = 혼 축 위, 케이스 두께(34)의 가운데. X = 케이스 길이 방향(혼 쪽 끝이 +11.25),
+#       Y = 혼 축 (출력 혼이 +Y, 아이들러가 -Y), Z = 케이스 폭 방향 (28.5).
 XL = dict(
-    W=28.5, H=46.5, D=34.0,
-    horn_from_end=11.25,   # 혼 중심 ~ 본체 앞끝 (근사, 공식 도면으로 확인 필요)
-    horn_d=20.0, horn_t=3.0, horn_pcd=16.0, horn_hole=2.0, horn_center=4.0,
-    idler_d=10.0, idler_t=1.5,
-    tap_dx=10.0, tap_dy=8.0, tap_d=2.2, tap_depth=4.0,   # 옆면 셀프태핑 구멍: 임시 간격(브래킷 장공과 같음), 최대 깊이 4
-    fillet=1.5,
+    x_front=11.25, x_back=-35.25,        # 길이 46.5
+    half_d=17.0,                         # 두께 34 (Y)
+    half_w=14.25,                        # 폭 28.5 (Z)
+    horn_d=20.5, horn_t=3.5, horn_in=1.5,     # 혼 Ø20.5 x 3.5, 케이스 면에서 1.5 들어가 앉음 -> 2.0 튀어나옴
+    horn_pocket_d=20.8,
+    horn_cbore_d=12.2, horn_cbore_t=1.2,      # 혼 바깥 가운데 홈
+    hub_d=7.9, hub_out=1.0,                   # 출력축 허브: 혼 바깥면에서 1.0 더 나옴 (케이스 면 +3.0)
+    pcd=16.0, hole_a=2.0, hole_b=1.7,         # PCD16: 0/90/180/270도 Ø2.0, 45도 방향 Ø1.7
+    idler_hub_d=8.0, idler_hub_out=1.6,       # 아이들러 쪽 허브 (케이스 면 +3.6)
+    tap_d=2.1, tap_depth=4.0,                 # 셀프태핑 구멍 (최대 깊이 4)
+    side_taps=[(-28.0, -6.0), (-28.0, 6.0), (-4.0, -6.0), (-4.0, 6.0)],   # 위·아래 면 (X, Y)
+    end_taps=[(-6.0, -8.0), (-6.0, 8.0), (6.0, -8.0), (6.0, 8.0)],        # 앞·뒤 끝면 (Y, Z)
+    idler_face_taps=[(-8.0, -11.0), (-8.0, 11.0)],                        # 아이들러 쪽 면 (X, Z)
+    case_screws=[(8.0, -11.0), (8.0, 11.0), (-32.0, -11.0), (-32.0, 11.0)],  # 양쪽 큰 면의 케이스 나사 (X, Z)
+    case_screw_d=6.5, case_screw_recess=0.5,
+    conn_x=(-19.3, -8.9), conn_y=(4.7, 10.8), conn_depth=5.9,   # 커넥터 입구 (위·아래 면에 하나씩)
 )
-TRACK, WHEEL_W, AXLE_Z = 160.0, 18.0, 33.0
-Y_HORN_FACE = TRACK / 2 - WHEEL_W / 2 - 4.5          # 혼 바깥면 Y (66.5) — 샤시 v1과 같은 값
-Y_BODY_OUT = Y_HORN_FACE - XL["horn_t"]              # 본체 바깥면 Y (63.5)
-
 
 
 def cm(v):
     return v / 10.0
 
 
-def pt(x, y, z=0.0):
-    return adsk.core.Point3D.create(cm(x), cm(y), cm(z))
-
-
 def vin(mm):
     return adsk.core.ValueInput.createByString("{:.4f} mm".format(mm))
 
 
-def offset_plane(comp, base, d):
-    pi = comp.constructionPlanes.createInput()
-    pi.setByOffset(base, vin(d))
-    return comp.constructionPlanes.add(pi)
+NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
+JOIN = adsk.fusion.FeatureOperations.JoinFeatureOperation
+CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
 
 
-def all_profiles(sk):
+def axis_plane(comp, axis, value):
+    """축(x/y/z)에 수직이고 그 축 좌표가 value(mm)인 작업 평면. 오프셋 방향이 반대로 잡히면 다시 만듦."""
+    base = {"x": comp.yZConstructionPlane, "y": comp.xZConstructionPlane, "z": comp.xYConstructionPlane}[axis]
+    if abs(value) < 1e-9:
+        return base
+    planes = comp.constructionPlanes
+    for sign in (1, -1):
+        pi = planes.createInput()
+        pi.setByOffset(base, vin(sign * value))
+        p = planes.add(pi)
+        o = p.geometry.origin
+        got = {"x": o.x, "y": o.y, "z": o.z}[axis]
+        if abs(got - cm(value)) < 1e-6:
+            return p
+        p.deleteMe()
+    raise RuntimeError("작업 평면을 만들지 못했어요: {} = {}".format(axis, value))
+
+
+def sketch_on(comp, axis, value, name):
+    sk = comp.sketches.add(axis_plane(comp, axis, value))
+    sk.name = name
+    return sk
+
+
+def model_pt(sk, x, y, z):
+    """모델 좌표(mm) -> 스케치 좌표. 평면 방향과 상관없이 정확한 자리에 그림."""
+    return sk.modelToSketchSpace(adsk.core.Point3D.create(cm(x), cm(y), cm(z)))
+
+
+def circles(sk, centers, d):
+    for c in centers:
+        sk.sketchCurves.sketchCircles.addByCenterRadius(model_pt(sk, *c), cm(d / 2))
+
+
+def rect(sk, p1, p2):
+    sk.sketchCurves.sketchLines.addTwoPointRectangle(model_pt(sk, *p1), model_pt(sk, *p2))
+
+
+def profiles(sk):
     c = adsk.core.ObjectCollection.create()
     for i in range(sk.profiles.count):
         c.add(sk.profiles.item(i))
     return c
 
 
-def extrude(comp, profs, dist, op, bodies=None, symmetric=False):
-    ei = comp.features.extrudeFeatures.createInput(profs, op)
-    if symmetric:
-        ei.setSymmetricExtent(vin(dist), True)
-    else:
-        ei.setDistanceExtent(False, vin(dist))
+def sym_extrude(comp, sk, length, op, bodies=None):
+    """스케치 평면을 가운데 두고 양쪽으로 length/2씩 (방향 문제 없음)"""
+    ei = comp.features.extrudeFeatures.createInput(profiles(sk), op)
+    ei.setSymmetricExtent(vin(length), True)
     if bodies:
         ei.participantBodies = bodies
-    return comp.features.extrudeFeatures.add(ei)
+    f = comp.features.extrudeFeatures.add(ei)
+    return f.bodies.item(0) if f.bodies.count else None
 
 
 def build_xl430(comp):
-    NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
-    JOIN = adsk.fusion.FeatureOperations.JoinFeatureOperation
-    CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
-    W, H, D = XL["W"], XL["H"], XL["D"]
-    x_front = XL["horn_from_end"]
-    x_back = x_front - H
-    xc, yc = (x_front + x_back) / 2, -D / 2
+    X = XL
+    xf, xb, hd, hw = X["x_front"], X["x_back"], X["half_d"], X["half_w"]
+    xc = (xf + xb) / 2
 
-    # 1) 본체: XY 평면에서 Z = -W/2 위치에 사각형, 위로 W 돌출
-    sk = comp.sketches.add(offset_plane(comp, comp.xYConstructionPlane, -W / 2))
-    sk.name = "본체"
-    sk.sketchCurves.sketchLines.addTwoPointRectangle(pt(x_back, -D), pt(x_front, 0))
-    body = extrude(comp, sk.profiles.item(0), W, NEW).bodies.item(0)
-    body.name = "XL430 본체"
+    # 1) 케이스 46.5 x 34 x 28.5
+    sk = sketch_on(comp, "z", 0, "케이스")
+    rect(sk, (xb, -hd, 0), (xf, hd, 0))
+    body = sym_extrude(comp, sk, 2 * hw, NEW)
+    body.name = "XL430 케이스"
 
-    # 2) 본체 모서리 둥글게 (Y 방향 모서리 4개)
-    edges = adsk.core.ObjectCollection.create()
-    for e in body.edges:
-        a, b = e.startVertex.geometry, e.endVertex.geometry
-        if abs(a.x - b.x) < 1e-6 and abs(a.z - b.z) < 1e-6 and abs(a.y - b.y) > 1e-6:
-            edges.add(e)
-    if edges.count:
-        fi = comp.features.filletFeatures.createInput()
-        fi.addConstantRadiusEdgeSet(edges, vin(XL["fillet"]), True)
-        comp.features.filletFeatures.add(fi)
+    # 2) 혼 자리 (양쪽 큰 면에 Ø20.8, 깊이 1.5)
+    for s in (1, -1):
+        sk = sketch_on(comp, "y", s * (hd - X["horn_in"] / 2), "혼 자리")
+        circles(sk, [(0, 0, 0)], X["horn_pocket_d"])
+        sym_extrude(comp, sk, X["horn_in"], CUT, [body])
 
-    # 3) 혼 (HN11-I101 근사): XZ 평면에서 Y = horn_t/2 만큼 띄운 면에 대칭 돌출 -> Y 0~3
-    hp = offset_plane(comp, comp.xZConstructionPlane, 0)
-    sk = comp.sketches.add(hp)
-    sk.name = "혼"
-    # XZ 스케치의 좌표 방향과 상관없이 원점 대칭 형상만 그림
-    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), cm(XL["horn_d"] / 2))
-    horn_ext = comp.features.extrudeFeatures.createInput(sk.profiles.item(0), NEW)
-    horn_ext.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(vin(XL["horn_t"])),
-                              adsk.fusion.ExtentDirections.PositiveExtentDirection)
-    horn = comp.features.extrudeFeatures.add(horn_ext).bodies.item(0)
-    # 혼이 본체 쪽(-Y)으로 났으면 +Y 쪽으로 옮김
-    bb = horn.boundingBox
-    if bb.maxPoint.y < 1e-6:
-        mv = adsk.core.ObjectCollection.create()
-        mv.add(horn)
-        t = adsk.core.Matrix3D.create()
-        t.translation = adsk.core.Vector3D.create(0, cm(XL["horn_t"]), 0)
-        mi = comp.features.moveFeatures.createInput2(mv)
-        mi.defineAsFreeMove(t)
-        comp.features.moveFeatures.add(mi)
-    horn.name = "혼 HN11-I101 (근사)"
+    pcd = X["pcd"] / 2
+    holes_a = [(pcd * c, 0, pcd * s) for c, s in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+    holes_b = [(pcd * c * 0.7071, 0, pcd * s * 0.7071) for c, s in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
 
-    # 혼 구멍: 가운데 + PCD 16에 M2 8개
-    sk = comp.sketches.add(offset_plane(comp, comp.xZConstructionPlane, 0))
-    sk.name = "혼 구멍"
-    C = sk.sketchCurves.sketchCircles
-    C.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), cm(XL["horn_center"] / 2))
-    for i in range(8):
-        a = math.radians(22.5 + 45 * i)
-        C.addByCenterRadius(adsk.core.Point3D.create(cm(XL["horn_pcd"] / 2 * math.cos(a)),
-                                                     cm(XL["horn_pcd"] / 2 * math.sin(a)), 0), cm(XL["horn_hole"] / 2))
-    extrude(comp, all_profiles(sk), XL["horn_t"] * 2 + 0.2, CUT, bodies=[horn], symmetric=True)
+    def horn(side, name, hub_d, hub_out):
+        y_in = side * (hd - X["horn_in"])               # 혼 안쪽 면
+        y_out = y_in + side * X["horn_t"]               # 혼 바깥 면
+        yc_ = (y_in + y_out) / 2
+        sk = sketch_on(comp, "y", yc_, name)
+        circles(sk, [(0, yc_, 0)], X["horn_d"])
+        h = sym_extrude(comp, sk, X["horn_t"], NEW)
+        h.name = name
+        # 가운데 홈
+        yc2 = y_out - side * X["horn_cbore_t"] / 2
+        sk = sketch_on(comp, "y", yc2, name + " 가운데 홈")
+        circles(sk, [(0, yc2, 0)], X["horn_cbore_d"])
+        sym_extrude(comp, sk, X["horn_cbore_t"], CUT, [h])
+        # PCD16 구멍 8개 (관통)
+        sk = sketch_on(comp, "y", yc_, name + " 구멍")
+        circles(sk, [(x, yc_, z) for x, _, z in holes_a], X["hole_a"])
+        circles(sk, [(x, yc_, z) for x, _, z in holes_b], X["hole_b"])
+        sym_extrude(comp, sk, X["horn_t"] + 0.2, CUT, [h])
+        # 허브 (가운데 홈 바닥 ~ 바깥면 + hub_out)
+        y0 = y_out - side * X["horn_cbore_t"]
+        y1 = y_out + side * hub_out
+        yc3 = (y0 + y1) / 2
+        sk = sketch_on(comp, "y", yc3, name + " 허브")
+        circles(sk, [(0, yc3, 0)], hub_d)
+        sym_extrude(comp, sk, abs(y1 - y0), JOIN, [h])
+        return h
 
-    # 4) 반대쪽 아이들러 보스 (Y = -D 바깥으로 1.5)
-    sk = comp.sketches.add(offset_plane(comp, comp.xZConstructionPlane, 0))
-    sk.name = "아이들러 보스"
-    sk.sketchCurves.sketchCircles.addByCenterRadius(adsk.core.Point3D.create(0, 0, 0), cm(XL["idler_d"] / 2))
-    bi = comp.features.extrudeFeatures.createInput(sk.profiles.item(0), NEW)
-    bi.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(vin(XL["idler_t"])),
-                        adsk.fusion.ExtentDirections.PositiveExtentDirection)
-    keep = comp.features.extrudeFeatures.add(bi).bodies.item(0)
-    # 어느 쪽으로 났든 Y = -D-1.5 ~ -D 로 옮김
-    dy = -D - XL["idler_t"] if keep.boundingBox.maxPoint.y > 1e-6 else -D
-    mv = adsk.core.ObjectCollection.create()
-    mv.add(keep)
-    t = adsk.core.Matrix3D.create()
-    t.translation = adsk.core.Vector3D.create(0, cm(dy), 0)
-    mi = comp.features.moveFeatures.createInput2(mv)
-    mi.defineAsFreeMove(t)
-    comp.features.moveFeatures.add(mi)
-    keep.name = "아이들러 보스"
+    horn_out = horn(1, "출력 혼 HN11-I101", X["hub_d"], X["hub_out"])
+    horn_idl = horn(-1, "아이들러", X["idler_hub_d"], X["idler_hub_out"])
 
-    # 5) 옆면 셀프태핑 구멍 (위·아래 면, 깊이 4)
-    taps = [(xc + sx * XL["tap_dx"], yc + sy * XL["tap_dy"]) for sx in (-1, 1) for sy in (-1, 1)]
-    for z0, nm in ((W / 2 - XL["tap_depth"], "윗면 탭 구멍"), (-W / 2, "아랫면 탭 구멍")):
-        sk = comp.sketches.add(offset_plane(comp, comp.xYConstructionPlane, z0))
-        sk.name = nm
-        for (x, y) in taps:
-            sk.sketchCurves.sketchCircles.addByCenterRadius(pt(x, y), cm(XL["tap_d"] / 2))
-        extrude(comp, all_profiles(sk), XL["tap_depth"], CUT, bodies=[body])
+    # 3) 위·아래 면 셀프태핑 구멍 4개씩 (Ø2.1, 깊이 4) — 브래킷 고정용
+    for s, nm in ((1, "윗면 탭 구멍"), (-1, "아랫면 탭 구멍")):
+        zc = s * (hw - X["tap_depth"] / 2)
+        sk = sketch_on(comp, "z", zc, nm)
+        circles(sk, [(x, y, zc) for x, y in X["side_taps"]], X["tap_d"])
+        sym_extrude(comp, sk, X["tap_depth"], CUT, [body])
 
-    # 6) 뒤쪽 아랫면 커넥터 자리 (JST EH 3P x2, 근사)
-    sk = comp.sketches.add(offset_plane(comp, comp.xYConstructionPlane, -W / 2))
-    sk.name = "커넥터 자리"
-    for y in (yc - 8, yc + 8):
-        sk.sketchCurves.sketchLines.addCenterPointRectangle(pt(x_back + 5, y), pt(x_back + 5 + 3.5, y + 5))
-    extrude(comp, all_profiles(sk), 6, CUT, bodies=[body])
+    # 4) 앞·뒤 끝면 셀프태핑 구멍 4개씩
+    for xface, nm in ((xf, "앞 끝면 탭 구멍"), (xb, "뒤 끝면 탭 구멍")):
+        s = 1 if xface > 0 else -1
+        xc_ = xface - s * X["tap_depth"] / 2
+        sk = sketch_on(comp, "x", xc_, nm)
+        circles(sk, [(xc_, y, z) for y, z in X["end_taps"]], X["tap_d"])
+        sym_extrude(comp, sk, X["tap_depth"], CUT, [body])
 
-    # 색
+    # 5) 아이들러 쪽 면 탭 구멍 2개
+    yc_ = -(hd - X["tap_depth"] / 2)
+    sk = sketch_on(comp, "y", yc_, "아이들러 면 탭 구멍")
+    circles(sk, [(x, yc_, z) for x, z in X["idler_face_taps"]], X["tap_d"])
+    sym_extrude(comp, sk, X["tap_depth"], CUT, [body])
+
+    # 6) 케이스 나사 자리 (양쪽 큰 면 4곳, 얕게 표시)
+    for s in (1, -1):
+        yc_ = s * (hd - X["case_screw_recess"] / 2)
+        sk = sketch_on(comp, "y", yc_, "케이스 나사 자리")
+        circles(sk, [(x, yc_, z) for x, z in X["case_screws"]], X["case_screw_d"])
+        sym_extrude(comp, sk, X["case_screw_recess"], CUT, [body])
+
+    # 7) 커넥터 입구 (JST EH 3P, 위·아래 면에 하나씩)
+    for s in (1, -1):
+        zc = s * (hw - X["conn_depth"] / 2)
+        sk = sketch_on(comp, "z", zc, "커넥터 입구")
+        rect(sk, (X["conn_x"][0], X["conn_y"][0], zc), (X["conn_x"][1], X["conn_y"][1], zc))
+        sym_extrude(comp, sk, X["conn_depth"], CUT, [body])
+
+    # 색 (실패해도 형상은 그대로)
     try:
         des = adsk.fusion.Design.cast(app.activeProduct)
         lib = app.materialLibraries.itemByName("Fusion 360 Appearance Library") or app.materialLibraries.item(0)
-        dark = lib.appearances.itemByName("Plastic - Matte (Black)")
-        alu = lib.appearances.itemByName("Aluminum - Satin")
-        if dark:
-            body.appearance = des.appearances.addByCopy(dark, "xl430_body") if des.appearances.itemByName("xl430_body") is None else des.appearances.itemByName("xl430_body")
-        if alu:
-            horn.appearance = des.appearances.addByCopy(alu, "xl430_horn") if des.appearances.itemByName("xl430_horn") is None else des.appearances.itemByName("xl430_horn")
+        for b, nm, src in ((body, "xl430_case", "Plastic - Matte (Black)"),
+                           (horn_out, "xl430_horn", "Plastic - Glossy (Black)"),
+                           (horn_idl, "xl430_horn", "Plastic - Glossy (Black)")):
+            ap = des.appearances.itemByName(nm)
+            if ap is None:
+                base = lib.appearances.itemByName(src)
+                if base is None:
+                    continue
+                ap = des.appearances.addByCopy(base, nm)
+            b.appearance = ap
     except Exception:
         pass
-
-
+    return body
 
 
 def run(_context: str):
@@ -191,13 +228,12 @@ def run(_context: str):
             return
         if des.designType != adsk.fusion.DesignTypes.ParametricDesignType:
             des.designType = adsk.fusion.DesignTypes.ParametricDesignType
-        root = des.rootComponent
-        occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        occ = des.rootComponent.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         comp = occ.component
         comp.name = "XL430-W250T"
         build_xl430(comp)
         app.activeViewport.fit()
-        ui.messageBox("XL430-W250T를 만들었어요.")
+        ui.messageBox("XL430-W250T (신형)을 만들었어요.")
     except:  # pylint:disable=bare-except
         msg = traceback.format_exc()
         app.log("Failed:\n" + msg)

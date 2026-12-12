@@ -97,16 +97,16 @@ add("standoff_M3x55", s, (0.75, 0.75, 0.72))
 
 # ---------------- XL430 x2 ----------------
 def xl430(side):
-    # 본체: X방향 길이 46.5, Y방향(축) 34, Z 28.5. 혼 쪽 면이 바깥(바퀴) 방향.
-    y_out = side * (TRACK / 2 - WHEEL_W / 2 - 4.5)   # 혼 바깥면 위치 (바퀴 안쪽 면에서 4.5mm: 혼 두께)
-    y_body_out = y_out - side * 3.0                  # 본체 바깥면 (혼 두께 3)
-    yc = y_body_out - side * XL_D / 2
-    x_front = XL_HORN_FROM_END
-    body = box(XL_H, XL_D, XL_W, x_front - XL_H / 2, yc, AXLE_Z - XL_W / 2).edges("|Y").fillet(2)
-    horn = cq.Workplane("XZ").circle(10).extrude(3).translate((0, 0, AXLE_Z))
-    horn = horn.translate((0, y_body_out + (3 if side > 0 else 0), 0)) if side > 0 else \
-        cq.Workplane("XZ").circle(10).extrude(-3).translate((0, y_body_out, AXLE_Z))
-    return body.union(horn)
+    # ROBOTIS 공식 신형 STEP 실측: 케이스 X -35.25~11.25, 두께 34(Y), 폭 28.5(Z), 혼 Ø20.5 x 3.5 (케이스 면 +2.0), 허브 +3.0, 아이들러 허브 +3.6
+    yc = side * 46.5
+    body = box(XL_H, XL_D, XL_W, XL_HORN_FROM_END - XL_H / 2, yc, AXLE_Z - XL_W / 2)
+    def ycyl(r, y0, y1):
+        lo, hi = min(y0, y1), max(y0, y1)
+        return cq.Workplane("XZ").circle(r).extrude(-(hi - lo)).translate((0, lo, AXLE_Z))
+    f_out, f_in = yc + side * 17, yc - side * 17
+    horn = ycyl(10.25, f_out - side * 1.5, f_out + side * 2.0).union(ycyl(3.95, f_out, f_out + side * 3.0))
+    idl = ycyl(10.25, f_in + side * 1.5, f_in - side * 2.0).union(ycyl(4.0, f_in, f_in - side * 3.6))
+    return body.union(horn).union(idl)
 add("XL430_left", xl430(1), (0.25, 0.27, 0.3))
 add("XL430_right", xl430(-1), (0.25, 0.27, 0.3))
 
@@ -226,17 +226,17 @@ for i, (ax, ay) in enumerate(ANT):
 
 # ---------------- 모터 브래킷 (3D 프린팅, 2개) ----------------
 # 윗판 3T: XL430 옆면(누운 상태에서 윗면)에 M2.6x6 셀프태핑 4개, 1층 판에 M3x10 + 너트 4개.
-# 모터 탭 구멍 간격은 공식 도면 확인 전 임시값 -> 구멍을 장공(±2mm)으로 둠.
-XL_TAP = [(dx, dy) for dx in (-10, 10) for dy in (-8, 8)]   # 임시값: 모터 면 중심 기준
+# 모터 탭 구멍은 ROBOTIS 공식 신형 STEP에서 잰 값 (24 x 12).
+XL_TAP = [(dx, dy) for dx in (-16, 8) for dy in (-6, 6)]    # 공식 STEP 실측: 혼 축 기준 X -28/-4, 두께 가운데 기준 ±6
 def bracket(side):
     yc = xl_yc(side)
     top = cq.Workplane("XY").rect(BRK_L, BRK_Wd).extrude(BRK_T).edges("|Z").fillet(4)
     top = top.faces(">Z").workplane().pushPoints([(dx, dy) for dx in (-30, 30) for dy in (-12, 12)]).hole(3.3)
     for (dx, dy) in XL_TAP:
-        top = top.cut(cq.Workplane("XY").center(dx, dy).slot2D(7, 3.0, 0).extrude(BRK_T))
+        top = top.cut(cq.Workplane("XY").center(dx, dy).circle(1.45).extrude(BRK_T))   # M2.6 통과 구멍 Ø2.9
     # 안쪽 정렬 립(모터 안쪽 면을 잡아줌) + 앞뒤 끝 멈춤턱
     lip_y = -side * (XL_D / 2 + 1.0)
-    lip = cq.Workplane("XY").box(XL_H - 6, 2.0, 10, centered=(True, True, False)).translate((0, lip_y, -10))
+    lip = cq.Workplane("XY").box(21, 2.0, 10, centered=(True, True, False)).translate((-10.5, lip_y, -10))   # 아이들러 피해서 뒤쪽만
     stop = cq.Workplane("XY").box(2.0, XL_D - 4, 6, centered=(True, True, False)).translate((-XL_H / 2 - 1.0, 0, -6))
     b = top.union(lip).union(stop)
     return b.translate((XL_XC, yc, P1 - BRK_T))
