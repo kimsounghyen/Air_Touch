@@ -308,3 +308,14 @@ for i in range(len(names)):
 print("INTERFERENCE", hits)
 json.dump({"P1": P1, "P2": P2, "P3": P3, "spacer": SPACER, "parts": list(parts)}, open(OUT + "/dims.json", "w"), ensure_ascii=False, indent=1)
 print("ok", P1, P2, P3, SPACER, len(parts))
+
+# ---------------- Fusion 360 스크립트용 구매 부품 참조 STEP ----------------
+MADE = ("plate", "standoff_M3x", "motor_bracket", "webcam_mount", "lidar_mount", "caster_spacer")
+ref = cq.Assembly(name="purchased_parts")
+for nm, (shp, rgb) in parts.items():
+    if nm.startswith(MADE):
+        continue
+    ref.add(shp, name=nm, color=cq.Color(*rgb))
+os.makedirs(OUT + "/fusion360/chassis_v1", exist_ok=True)
+ref.save(OUT + "/fusion360/chassis_v1/purchased_parts.step", exportType="STEP")
+print("ref parts", sum(1 for n in parts if not n.startswith(MADE)))

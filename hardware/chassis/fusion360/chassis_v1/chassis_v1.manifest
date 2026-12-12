@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion360",
+	"type": "script",
+	"author": "autonomous-mobile-bot",
+	"description": {
+		"": "자율주행차 샤시 v1: 판 3장, XL430 브래킷, 라이다·웹캠 마운트, 캐스터 스페이서를 만들고 구매 부품 STEP을 배치"
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

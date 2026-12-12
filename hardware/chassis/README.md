@@ -19,7 +19,20 @@ Fusion 360에서 바로 열 수 있는 STEP 조립품과, 3D 프린팅용 STL·�
 | `parts/lidar_mount.*` | 라이다 마운트 12mm (프린팅) |
 | `parts/webcam_mount.*` | 웹캠 마운트 (프린팅) |
 | `parts/caster_spacer_*_30.25mm.*` | 볼캐스터 스페이서 2개 (프린팅) |
+| `fusion360/chassis_v1/` | Fusion 360 스크립트 + 구매 부품 참조 STEP (아래 "Fusion 360에서 열기") |
 | `tools/build_chassis.py` | 모델 생성 스크립트 (`pip install cadquery` 후 `python build_chassis.py <출력폴더>`) |
+
+## Fusion 360에서 열기
+
+**방법 1: 스크립트로 Fusion 안에서 직접 만들기 (권장)**
+1. `fusion360/chassis_v1` 폴더를 통째로 컴퓨터에 둡니다 (`chassis_v1.py`, `chassis_v1.manifest`, `purchased_parts.step` 세 파일이 같은 폴더에 있어야 해요).
+2. Fusion 360 → 유틸리티 탭 → 추가 기능(Scripts and Add-Ins, 단축키 Shift+S) → 스크립트 탭 → `+` 옆 아이콘으로 "내 컴퓨터에서 스크립트 추가" → `chassis_v1` 폴더 선택.
+3. 목록에서 `chassis_v1`을 고르고 실행. 새 디자인 문서가 열리고 판·브래킷·마운트·스페이서·서포트가 스케치와 돌출 피처로 만들어지며, 구매 부품은 참조 컴포넌트로 들어옵니다.
+4. 수정 → 파라미터 변경에서 `plate_t`, `standoff_12`, `standoff_23`, `bracket_t`, `spacer_h`, `lidar_mount_h`를 바꾸면 해당 돌출이 바로 따라 바뀝니다. 부품 위치(층 높이)는 스크립트 위쪽 상수를 고치고 다시 실행하세요.
+5. Fusion 기본 설정이 Y-up이면 차가 옆으로 누워 보여요. 환경설정 → 일반 → 기본 모델링 방향을 "Z up"으로 바꾸거나 뷰 큐브로 돌려 보세요.
+
+**방법 2: STEP 그대로 열기**
+파일 → 열기 → 내 컴퓨터에서 열기 → `chassis_v1_assembly.step`. 형상은 같지만 피처 기록 없이 바디로만 들어옵니다.
 
 ## 층 구성
 
