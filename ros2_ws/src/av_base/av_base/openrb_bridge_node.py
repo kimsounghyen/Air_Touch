@@ -69,9 +69,9 @@ class OpenRBBridge(Node):
         self.wheel_sep = p('wheel_separation', 0.160).value
         self.left_dir = p('left_dir', 1).value
         self.right_dir = p('right_dir', -1).value
-        self.max_linear = p('max_linear', 0.20).value
+        self.max_linear = p('max_linear', 0.15).value
         self.max_angular = p('max_angular', 2.0).value
-        self.max_wheel_rpm = p('max_wheel_rpm', 55.0).value
+        self.max_wheel_rpm = p('max_wheel_rpm', 50.0).value
         self.max_lin_acc = p('max_linear_accel', 0.5).value
         self.max_ang_acc = p('max_angular_accel', 4.0).value
         self.cmd_timeout = p('cmd_timeout', 0.5).value

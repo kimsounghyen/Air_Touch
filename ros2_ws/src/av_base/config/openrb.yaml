@@ -10,10 +10,10 @@ openrb_bridge:
     left_dir: 1                  # 모터 장착 방향 보정 (전진할 때 모터 회전 부호)
     right_dir: -1                # 좌우 대칭 장착이라 오른쪽은 반대
 
-    # 속도 제한 (XL430-W250 12V 무부하 약 61rpm → 바퀴 약 0.21 m/s)
-    max_linear: 0.20             # [m/s]
+    # 속도 제한 (XL430-W250T + Ø66 바퀴 실제 최고 약 0.178 m/s ≈ 51.5rpm)
+    max_linear: 0.15             # [m/s] 시뮬레이션과 맞춤 (하드웨어 한계 약 0.178 m/s보다 여유)
     max_angular: 2.0             # [rad/s]
-    max_wheel_rpm: 55.0          # 바퀴 하나 기준. 넘으면 v, w를 같은 비율로 줄여 궤적(곡률) 유지
+    max_wheel_rpm: 50.0          # 바퀴 하나 기준. 넘으면 v, w를 같은 비율로 줄여 궤적(곡률) 유지
     max_linear_accel: 0.5        # [m/s^2]
     max_angular_accel: 4.0       # [rad/s^2]
 

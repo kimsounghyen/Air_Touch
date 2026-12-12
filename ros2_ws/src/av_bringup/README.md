@@ -60,8 +60,8 @@ odom ─(openrb_bridge)→ base_footprint ─→ base_link (바퀴 축, 지면+3
 | `port` | `/dev/openrb` | |
 | `wheel_radius` / `wheel_separation` | 0.033 / 0.160 m | 샤시 v1, URDF와 같아야 함 |
 | `left_dir` / `right_dir` | 1 / -1 | 모터 장착 방향 (좌우 대칭이라 오른쪽 반대) |
-| `max_linear` / `max_angular` | 0.20 m/s / 2.0 rad/s | |
-| `max_wheel_rpm` | 55 | 넘으면 v, w를 같은 비율로 줄여 궤적 유지 (XL430 한계 약 61rpm) |
+| `max_linear` / `max_angular` | 0.15 m/s / 2.0 rad/s | 시뮬레이션과 같은 값 (하드웨어 최고 약 0.178 m/s) |
+| `max_wheel_rpm` | 50 | 넘으면 v, w를 같은 비율로 줄여 궤적 유지 (0.178 m/s ≈ 51.5rpm보다 낮게) |
 | `max_linear_accel` / `max_angular_accel` | 0.5 m/s² / 4.0 rad/s² | 급출발 방지 |
 | `cmd_timeout` | 0.5 s | `/cmd_vel` 끊기면 정지 (펌웨어 워치독 300ms와 이중 안전장치) |
 | `publish_tf` | true | 나중에 EKF(robot_localization)를 쓰면 false |
